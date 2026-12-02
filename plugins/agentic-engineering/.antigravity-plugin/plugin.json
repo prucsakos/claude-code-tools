@@ -1,0 +1,23 @@
+{
+  "name": "agentic-engineering",
+  "displayName": "Agentic Engineering",
+  "version": "0.1.0",
+  "description": "Six empirical thinking models and a staged-subagent engineering loop (Fix/Feature T1-T4, Pre-Flight, Measure & Prune, Formal Proof, Adversarial Hunter-Skeptic-Reproducer, Verify on Main). Never merges PRs.",
+  "category": "Developer Tools",
+  "author": {
+    "name": "Ákos Prucs"
+  },
+  "repository": "https://github.com/prucsakos/claude-code-tools",
+  "suggestedPrompts": [
+    "Use ae-00-orchestrate to implement this ticket end-to-end",
+    "Run ae-05-adversarial-review on the current branch"
+  ],
+  "keywords": [
+    "engineering",
+    "skills",
+    "adversarial-review",
+    "pre-flight",
+    "formal-verification",
+    "workflows"
+  ]
+}

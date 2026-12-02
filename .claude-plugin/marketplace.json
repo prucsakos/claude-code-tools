@@ -9,6 +9,11 @@
       "name": "preference-tracker",
       "source": "./plugins/preference-tracker",
       "description": "Records the preferences you express to Claude, with their context, in a git-synced JSONL file"
+    },
+    {
+      "name": "agentic-engineering",
+      "source": "./plugins/agentic-engineering",
+      "description": "Six empirical thinking models & staged-subagent engineering loop (ae-00-orchestrate..ae-06-verify-on-main, passive AGENTS.md, Fix/Feature T1-T4, never merges PRs)"
     }
   ]
 }

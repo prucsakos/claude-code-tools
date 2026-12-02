@@ -1,0 +1,18 @@
+{
+  "description": "Inject passive Agentic Engineering rules (rules/AGENTS.md) on Claude Code session start",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start.mjs"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
