@@ -78,12 +78,47 @@ State one crisp line at the top before launching Stage 1:
 ### Stage 6 — Verify on Main & Handoff (`ae-06-verify-on-main`)
 - Read `../ae-06-verify-on-main/SKILL.md` and spawn a **Verifier subagent**.
 - Verifier merges current `origin/main`, runs local CI lanes & targeted suites, audits the full diff for stray suppressions or band-aids, and drafts a crisp ≤1,500-char plain-English behavioral PR summary.
-- **Hard stop:** Report the final Stage Ledger (tier, Pre-Flight, deletions/benchmarks, formal result, adversarial findings fixed, verification on `main`, and PR link) and hand off to the user. **Never merge.**
+- **Stage 7 (Coordinator — Mandatory Run Report & Calibration Log):** Before handing off, write a structured **Orchestration Run Report** detailing what actually happened in every stage and how each of the 6 thinking models contributed (see format below).
+  - **Persist the report** without polluting `git status` or the PR diff: write it to the session artifact directory if available (e.g., `ae-run-report-<slug>.md`), OR to `<git-dir>/ae-reports/<YYYYMMDD-HHMM>-<slug>.md` (create the directory if needed). Never `git add` the report unless the user explicitly asks.
+  - **Surface the concise summary + file link** in your final response.
+- **Hard stop:** Hand off to the user for review & merge. **Never merge.**
 
 ---
 
-## Final Coordinator Output Format
-Keep your handoff concise and scannable:
-1. **Tier & Type:** `T<n> <Fix|Feature>`
-2. **Stage Ledger:** 1 line per stage (`01` Pre-Flight, `02` Measure/Prune, `03` Slice [skipped/used], Build, `04` Formal, `05` Adversarial [N hunters → M skeptic survivors → K confirmed reproducers fixed], `06` Verify on `main`).
-3. **Ready for Human Review:** Link to draft/ready PR and any open decisions. *(Explicitly left unmerged for the user.)*
+## Mandatory Orchestration Run Report Format
+
+Include this exact structure in the saved report (and present a concise version + file link in your final reply):
+
+```markdown
+# Agentic Engineering Run Report — <Task / Ticket>
+
+- **Date:** <YYYY-MM-DD HH:MM>
+- **Classification:** `T<1|2|3|4> <Fix|Feature>` (user override: none / <override>)
+- **Branch / PR:** `<branch>` / `<PR URL or local only>` (left unmerged — user-only action)
+- **Diff Footprint:** `+<add> / -<del>` across `<N>` files (`<test LOC>` test, `<deleted dead LOC>` pruned)
+
+## 1. Stage-by-Stage Execution Log (What Actually Happened)
+| Stage | Skill | Subagents Spawned | Outcome | Concrete Receipts |
+|---|---|---|---|---|
+| 01 · Pre-Flight | `ae-01-pre-flight` | 1 Scout | Passed / Blocked | Non-Goals set; legacy/bypass checks |
+| 02 · Measure & Prune | `ae-02-measure-and-prune` | 1 Bench/Prune | Bench / N/A + Prune | Baseline table or N/A; deleted `<symbols>` |
+| 03 · Vertical Slice | `ae-03-vertical-slice` | 0 *(opt-in)* / 1 | Skipped / Sliced | Only if user explicitly asked |
+| Build | *(Passive `AGENTS.md`)* | 1 Builder | Green | Files changed, negative tests added, `--draft` PR |
+| 04 · Formal Verify | `ae-04-formal-verify` | 1 Formal-Spec | Proved / N/A | TLC/Lean result or 3-line invariant check |
+| 05 · Adversarial | `ae-05-adversarial-review` | N Hunters + 1 Skeptic + 1 Repro | `N → M → K` confirmed | Confirmed P1/P2 reproducers fixed & committed as tests |
+| 06 · Verify on Main | `ae-06-verify-on-main` | 1 Verifier | Green on `<sha>` | Local lanes passed, 0 new suppressions, ≤1,500c PR summary |
+
+## 2. Model Contribution Breakdown (How Each Model Helped)
+Rate each model's concrete impact on THIS run (`High` / `Medium` / `Low` / `None`) with evidence:
+
+- **Model 1 · Adversarial Worktree (`ae-05-adversarial-review`):** `<Impact>` — *<What hunters probed, what skeptic dropped, exact confirmed bug(s) caught & turned into tests — or "0 surviving bugs; verified resilience against X, Y, Z">.*
+- **Model 2 · Measurement & Pruning (`ae-02-measure-and-prune` + passive prune):** `<Impact>` — *<Real benchmark insight (or N/A) + exact dead/superseded code deleted or reused>.*
+- **Model 3 · Root-Cause & Verify on Main (`ae-06-verify-on-main` + passive anti-band-aid):** `<Impact>` — *<Causal fix vs band-aid avoided; any `origin/main` merge drift caught; PR summary length>.*
+- **Model 4 · Spec Non-Goals, Zero Suppressions & Formal (`ae-01` + `ae-04` + passive hygiene):** `<Impact>` — *<Scope creep prevented by Non-Goals; suppressions count (must be 0 unjustified); TLA+/Lean proof or invariant check>.*
+- **Model 5 · Local CI Lanes & Vertical Ownership (passive lanes + opt-in `ae-03`):** `<Impact>` — *<Local lanes run cleanly (0 `Lanes-Skipped`), 1st-push readiness; whether opt-in slicing was requested>.*
+- **Model 6 · Pre-Flight Alignment & Behavioral Tests (`ae-01` + passive tests):** `<Impact>` — *<Legacy/threat/priority risk checked upfront; negative behavioral tests added>.*
+
+## 3. Tier Calibration Note
+- **Highest-value stage on this `T<n> <Fix|Feature>`:** `<stage & why>`
+- **Lowest-value / candidate-to-skip stage for future `T<n> <Fix|Feature>` runs:** `<stage & why, or "keep all">`
+```
