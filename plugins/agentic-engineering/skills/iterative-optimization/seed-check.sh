@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Seeded-defect test of the self-checks: proves each check still catches its defect class.
 # Run it after editing a check script or the skill's layout:
-#   bash skills/my-iterative-optimization/seed-check.sh
+#   bash plugins/agentic-engineering/skills/iterative-optimization/seed-check.sh
 # It copies this skill folder to a temp directory and runs every check named in the seed table
 # on the unmodified copy, which must pass. Then, per seed, it applies the seed's sed edit to a
 # fresh copy and runs the seed's check there; the check must exit 1 and print a line containing

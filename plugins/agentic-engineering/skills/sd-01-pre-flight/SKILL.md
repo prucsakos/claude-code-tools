@@ -1,7 +1,7 @@
 ---
-name: ae-01-pre-flight
+name: sd-01-pre-flight
 description: >-
-  Stage 1 of the Agentic Engineering loop (Models 6 & 4). Runs a fast,
+  Stage 1 of the Staged Delivery loop (Models 6 & 4). Runs a fast,
   read-only Fix-vs-Feature Pre-Flight Gate and writes explicit Non-Goals before
   any production code is written. Catches unplanned work, threat-model bypasses,
   legacy data breakages, and scope creep in under 5 minutes.
@@ -9,7 +9,7 @@ description: >-
 
 # 01 · Pre-Flight Gate & Explicit Non-Goals
 
-Run this **before writing production code** (standalone or as Stage 1 of `ae-00-orchestrate`).
+Run this **before writing production code** (standalone or as Stage 1 of `sd-00-orchestrate`).
 
 ## Execution (Read-Only Scout Subagent)
 Spawn a read-only **Scout subagent** (or run a read-only reconnaissance pass) to inspect callers, config defaults, existing helpers, and persisted data schemas. Do **not** edit files in this stage.

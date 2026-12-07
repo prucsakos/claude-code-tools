@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Format self-check of this skill. Run it after editing any of the skill's files:
-#   bash skills/my-iterative-optimization/format-check.sh
+#   bash plugins/agentic-engineering/skills/iterative-optimization/format-check.sh
 # It checks file format, never wording:
 #   1. Markdown tables in the skill's .md files and in the README.md section headed with the
 #      skill's name: every row has as many cells as its header row, counted as GitHub does

@@ -1,7 +1,7 @@
 ---
-name: ae-05-adversarial-review
+name: sd-05-adversarial-review
 description: >-
-  Stage 5 of the Agentic Engineering loop (Model 1). Can be invoked standalone
+  Stage 5 of the Staged Delivery loop (Model 1). Can be invoked standalone
   on any branch/PR or orchestrated automatically. Runs a 3-stage adversarial
   subagent pipeline inside an isolated git worktree merged with origin/main:
   parallel Scoped Hunters -> Independent Skeptic -> Mandatory Runnable
@@ -70,6 +70,6 @@ For **every `SURVIVED` claim**, dispatch a **Reproducer subagent** inside the is
    - Counts: `Hunters: N claims → Skeptic: M survived → Reproducer: K confirmed (P1/P2)`.
    - List **only `CONFIRMED` findings** with `file:line`, broken invariant, and exact reproducer command/output.
    - If `K == 0`: state `"0 surviving confirmed findings after probing <lenses> on merge with origin/main (<sha>)."`
-3. **When fixing your own branch (inside `ae-00-orchestrate` or self-review):**
+3. **When fixing your own branch (inside `sd-00-orchestrate` or self-review):**
    - Fix every confirmed P1/P2 root cause.
    - **Commit every confirmed reproducer as a permanent regression test** and re-run to confirm green.

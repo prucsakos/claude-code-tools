@@ -37,6 +37,7 @@ For a judged target:
 
 | Placeholder | Filled from |
 |---|---|
+| `{{ORCHESTRATOR}}` | Your address in the current host (Platform rules: parent `conversationId` in Antigravity CLI, `"main"` in Claude Code, canonical task path in Codex, or `"sequential"` in fallback) |
 | `{{PILLAR}}` | This researcher's pillar |
 | `{{OTHER_PILLARS}}` | The other pillars that have a researcher, or `none` |
 | `{{WT}}` | `RUN_DIR/wt/researcher-<pillar>` (setup step 3) |
@@ -85,14 +86,14 @@ Work only on these targets. Each optimize target has its own metric, baseline an
 
 ## Time
 
-Budget: {{T_RESEARCH}}. Deadline: **{{DEADLINE}}** (check it with `date +%H:%M:%S`). Use the time until the deadline. Give every Bash call an explicit `timeout`. If you get a message that starts with `TIME UP`, send what you have and finish.
+Budget: {{T_RESEARCH}}. Deadline: **{{DEADLINE}}** (check it with `date +%H:%M:%S`). Use the time until the deadline. Enforce a command timeout ending before the deadline on every shell call (explicit tool timeout, or GNU `timeout --kill-after=5s`), and run POSIX shell/profiler commands in Bash (Git Bash on Windows, not PowerShell or WSL). If you get a message that starts with `TIME UP`, send what you have and finish.
 
 ## How to work
 
-1. Load the SendMessage tool: ToolSearch with query `select:SendMessage`.
+1. Prepare your host's agent-messaging tool to reach `{{ORCHESTRATOR}}` (Antigravity CLI: `send_message` with Recipient `{{ORCHESTRATOR}}`; Claude Code: load `SendMessage` via `ToolSearch` with query `select:SendMessage` if needed and send to `{{ORCHESTRATOR}}`; Codex: `collaboration.send_message` with target `{{ORCHESTRATOR}}`; sequential fallback: return ideas directly).
 2. For each optimize target, find where its metric is spent or lost: read the code, and profile or run its tools if it helps. Run each target's measurement at most twice, and run profilers with a timeout. Follow each target's Measurement line. For each build target, find what the users of the product miss: read the code, the docs, the README and open TODOs. For a UI target, look at the screens and the design system. You may search the web for known techniques.
 3. Each idea must belong to one target and be independent of the others, and be one coherent change that can be tested on its own. Size ideas by scope only, not by how long you expect them to take: the main agent splits an idea that runs out of time. If a build item has several such parts, send only its first increment that works on its own, and name the later increments under EVIDENCE. They come in a later round, after this one reaches MAIN. A gain that comes from the gaming lists does not count. Neither does one that weakens a check: edited or deleted tests, changed benchmark code, test inputs, reference outputs, or the rules the checks apply (lint and type-check rules, ignore lists, thresholds). New tests are fine. Build and tool configuration may change when the same work still runs.
-4. Send the best idea of each target first, then the rest in order of expected gain or value, with both scopes among the first ideas. Send each idea as its own SendMessage with `to: "main"`, in exactly this format:
+4. Send the best idea of each target first, then the rest in order of expected gain or value, with both scopes among the first ideas. Send each idea as its own message to `{{ORCHESTRATOR}}`, in exactly this format:
 
 ```
 IDEA: <short title>

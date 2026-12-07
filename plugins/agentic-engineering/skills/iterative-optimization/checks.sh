@@ -8,7 +8,7 @@
 # on the machine, not the repo: "not installed" (its exit 2) is reported as skipped and a
 # differing installed copy (its exit 1) as differs, appended to the summary; neither fails the run.
 #
-# Usage: bash skills/my-iterative-optimization/checks.sh
+# Usage: bash plugins/agentic-engineering/skills/iterative-optimization/checks.sh
 set -u
 
 skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

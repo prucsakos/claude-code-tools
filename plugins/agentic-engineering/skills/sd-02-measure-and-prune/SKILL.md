@@ -1,7 +1,7 @@
 ---
-name: ae-02-measure-and-prune
+name: sd-02-measure-and-prune
 description: >-
-  Stage 2 of the Agentic Engineering loop (Model 2). Enforces measurement-first
+  Stage 2 of the Staged Delivery loop (Model 2). Enforces measurement-first
   benchmarking before optimizing latency/throughput/CI budgets and identifies
   dead or superseded code paths to delete before adding new abstractions.
 ---

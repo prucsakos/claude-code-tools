@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run footprint: lists what runs of this skill left in a repo, at any time, also after a
 # session that died before its final report. Read-only: it prints delete commands, never runs them.
-#   bash skills/my-iterative-optimization/footprint.sh <REPO>
+#   bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>
 # Lists, one item per line, each line ending with its delete command:
 #   worktrees under RUN_DIR = <REPO>.optimize/, local and remote-tracking opt/* and optimize/*
 #   branches, Optimize-Run trailer commits on those branches per run id, and RUN_DIR with its size.

@@ -2,14 +2,15 @@
 
 A collection of reusable [Claude Code](https://claude.com/claude-code) tools: slash commands, MCP server configs, and agent workflows. Some tools also ship a ChatGPT-compatible version under `chatgpt/`.
 
-[Quickstart](#quickstart) · [Commands](#commands) · [Skills](#skills) · [Plugin](#plugin-preference-tracker) · [ChatGPT](#chatgpt) · [MCP](#mcp) · [Layout](#repository-layout)
+[Quickstart](#quickstart) · [Commands](#commands) · [Skills](#skills) · [Plugins](#plugin-agentic-engineering) · [ChatGPT](#chatgpt) · [MCP](#mcp) · [Layout](#repository-layout)
 
 ## Quickstart
 
-Install the `preference-tracker` plugin from this repository's marketplace (`prucsakos-tools`):
+Install plugins (`agentic-engineering`, `preference-tracker`) from this repository's marketplace (`prucsakos-tools`):
 
 ```bash
 claude plugin marketplace add prucsakos/claude-code-tools
+claude plugin install agentic-engineering@prucsakos-tools
 claude plugin install preference-tracker@prucsakos-tools
 ```
 
@@ -37,7 +38,7 @@ cp -R skills/explain ~/.codex/skills/
 | [`/my-code-simplify`](commands/my-code-simplify.md) | Command: simplify current changes, keep behavior |
 | [`explain`](skills/explain/) | Codex skill: version of `/explain` |
 | [`explain-simple`](skills/explain-simple/) | Codex skill: version of `/explain-simple` |
-| [`my-iterative-optimization`](skills/my-iterative-optimization/) | Skill: orchestrate parallel researchers, experimenters and an integrator to improve a project |
+| [`agentic-engineering`](plugins/agentic-engineering/) | Cross-tool plugin (Antigravity CLI, Claude Code, Codex): passive rules + Staged Delivery (`sd-00..sd-06`) + `iterative-optimization` |
 | [`teaching-video`](skills/teaching-video/) | Skill: make a narrated teaching or tutorial video |
 | [`preference-tracker`](plugins/preference-tracker/) | Plugin: record taste notes to a private repo |
 | [`full-code-audit`](chatgpt/full-code-audit.md) | ChatGPT prompt: version of `/full-code-audit` |
@@ -123,9 +124,45 @@ cp -R skills/explain-simple ~/.codex/skills/
 
 Then invoke it as `$explain` (or `$explain-simple`) in Codex.
 
-### `my-iterative-optimization` (Claude Code)
+### `teaching-video` (Claude Code)
 
-Claude Code skill that orchestrates parallel work on a project: one orchestrator directs researchers, experimenters and an integrator, with fixed roles and time budgets, to improve the targets you pick. Optimizing a metric and building features are cases of it. Pick targets inside pillars from four groups (Product: Performance, UX, UI, Features · Reach: Accessibility, SEO, i18n · Engineering: Quality, DX, OX, Security · Code health: Code hygiene, Dependency health, Documentation). Optimize targets (e.g. Performance: Speed or Memory) improve a measurable metric; build targets (UI: Redesign, New screens · Features) add new features or designs against fixed acceptance criteria; judged targets (e.g. the wording of a thesis, research or web fact-finding) have no metric and no tests, so each idea is accepted on a rubric fixed before dispatch, and the orchestrator judges it from before/after evidence. You may also define your own pillars and targets, of any of the three kinds. Uses one researcher per pillar that searches widely and sends both conservative and bold ideas, N parallel experimenters divided evenly over the pillars, and one integrator that migrates accepted changes to main in batches. Profiles `low`, `medium` and `high` set the spend; mode `auto` decides on its own, `review` asks you to approve each batch.
+Claude Code skill: turns a topic or study material (notes, a chapter, a paper, code) into a short MP4 that teaches it. Claude plans the lesson (hook, intuition, mechanism, worked example, pitfall, recap, check question), writes the narration and a storyboard, and builds one animated HTML scene per step. `make_video.py` narrates each beat with text-to-speech, seeks the scenes frame by frame in headless Chromium so the picture follows the narration, and encodes video, voice and captions with ffmpeg. Narration backends: `edge` (online Microsoft neural voices, including Hungarian; the narration text goes to Microsoft), `sapi` (Windows voices, offline) and `none` (captions only). The video is in English unless you name another language. Mode `storyboard` stops after the storyboard.
+
+**Requires**
+
+- Python 3.9+ (`python3` on macOS and Linux, `python` or `py -3` on Windows), `ffmpeg` and `ffprobe` on your PATH
+- `python -m pip install playwright edge-tts`, then `python -m playwright install chromium`
+- `python skills/teaching-video/make_video.py --doctor` checks all of these and prints the install command for each missing tool; add `--install` to run those commands and check again
+
+```bash
+cp -R skills/teaching-video ~/.claude/skills/
+```
+
+Then use it inside Claude Code:
+
+```
+/teaching-video "How a hash map finds a value"
+/teaching-video storyboard "Bayes' theorem for doctors reading test results"
+/teaching-video "Explain docs/architecture.md to new team members, in Hungarian"   # internal material: no online voice unless you allow it
+```
+
+## Plugin: agentic-engineering
+
+Cross-tool plugin (**Antigravity CLI**, **Claude Code**, **Codex**) in [`plugins/agentic-engineering/`](plugins/agentic-engineering/) bundling shared always-on engineering guardrails ([`rules/AGENTS.md`](plugins/agentic-engineering/rules/AGENTS.md)) with two separate active skill sets:
+
+1. **Staged Delivery (`sd-00-orchestrate` .. `sd-06-verify-on-main`)** — single-task engineering delivery & verification loop (`Fix` vs. `Feature`, `T1–T4`):
+   - `sd-00-orchestrate` — end-to-end staged-subagent coordinator (`01` → `02` → Build → `04` → `05` → `06` + calibration run report)
+   - `sd-01-pre-flight` — read-only Fix/Feature Pre-Flight Gate + Explicit Non-Goals
+   - `sd-02-measure-and-prune` — real before-benchmark + dead-code pruning audit
+   - `sd-03-vertical-slice` — opt-in only Day-0 stacked vertical PR plan
+   - `sd-04-formal-verify` — TLA+/TLC or Lean 4 invariant proof + 1:1 runtime test mapping
+   - `sd-05-adversarial-review` — isolated worktree merged with `origin/main`: parallel Scoped Hunters → Independent Skeptic → Mandatory Runnable Reproducer
+   - `sd-06-verify-on-main` — merge live `origin/main`, run local CI lanes, diff hygiene audit, ≤1,500-char behavioral PR summary (never merges)
+
+2. **`iterative-optimization`** — continuous, parallel multi-pillar improvement engine (formerly standalone `skills/my-iterative-optimization/`):
+   - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
+   - Supports `optimize` (measurable metrics & composite pillar indices), `build` (features/UI with tests & screenshots), and `judged` (rubric-graded non-code repos such as theses, research, or fact-checking) across four pillar groups (Product, Reach, Engineering, Code health) or user-defined pillars.
+   - Cross-tool across Antigravity CLI, Claude Code, and Codex, with sequential fallback when delegation is unavailable; requires a writable git repo and Bash (Git Bash on Windows).
 
 ```mermaid
 flowchart TD
@@ -153,71 +190,21 @@ flowchart TD
     O -->|"push MAIN, create or update the PR"| P
 ```
 
-- Only the integrator writes MAIN: it fast-forwards MAIN to its batch branch. The orchestrator writes only RUN_DIR and never edits the project's code.
-- Researchers and experimenters are per pillar: one researcher per selected pillar, and the N experimenters are divided evenly over the pillars.
-- No arrow joins two subagents, or a subagent and the user: the orchestrator spawns each subagent, and each one reaches it with SendMessage `to: "main"`.
+**Install**
 
-It is a Claude Code skill, so copy it into your Claude Code skills directory. These commands replace an earlier install of this skill only and leave your other skills alone:
+- **Claude Code:** `claude plugin marketplace add prucsakos/claude-code-tools` then `claude plugin install agentic-engineering@prucsakos-tools` (invoke `/agentic-engineering:sd-00-orchestrate`, `/agentic-engineering:sd-05-adversarial-review`, `/agentic-engineering:iterative-optimization`).
+- **Antigravity CLI:** copy or link `plugins/agentic-engineering/` to `~/.gemini/config/plugins/agentic-engineering` (or `.agents/plugins/agentic-engineering`).
+- **Codex:** register `plugins/agentic-engineering/` (uses `.codex-plugin/plugin.json` with `"skills": "./skills/"`).
 
-```bash
-mkdir -p ~/.claude/skills
-rm -rf ~/.claude/skills/my-iterative-optimization
-cp -R skills/my-iterative-optimization ~/.claude/skills/
-```
+**`iterative-optimization` mid-run controls, footprint, and self-checks**
 
-To learn whether Claude Code will load the repo's current text or a stale install (after editing the skill or after a merge), run `bash skills/my-iterative-optimization/install-check.sh`: it compares the two copies file by file, ignoring line endings, and prints `installed copy matches (<n> files)`, one `FAIL` line per differing, missing or extra file, or `not installed at <path>`; it changes nothing.
-
-Then use it inside Claude Code:
-
-```
-/my-iterative-optimization "Make scripts/build_report.py faster without changing its output"
-/my-iterative-optimization "Improve this project"   # proposes pillars and targets in one plan
-/my-iterative-optimization "Improve DX and Quality"
-/my-iterative-optimization high auto "Make the build faster"   # profile and mode are not proposed in the plan
-/my-iterative-optimization low review "Improve Code hygiene"
-/my-iterative-optimization review "Make it faster and add a CSV export of reports"   # an optimize and a build target
-/my-iterative-optimization "Improve the wording of my thesis in thesis/"   # a judged target, accepted on a rubric
-/my-iterative-optimization "Find more sources for the open questions in research/notes.md"   # judged: research discovery
-/my-iterative-optimization "Fact-check the claims in facts.md on the web"   # judged, or optimize on verified-claim count
-```
-
-To end a run, say `stop` (no new work; the running experimenters and the integrator finish, their accepted ideas go into one last batch, then the run stops) or `stop now` (stops the running agents at once); plain words work too. Mid-run, `status` prints the full report and the time left of each running agent, and `set <value> <new>` changes T_ITER, T_RESEARCH, a target's cap or a pillar's experimenters from the next dispatch on (`set cap Features 3`). `idea <Target>: <text>` queues your own idea, with acceptance criteria the run writes, ahead of the researchers' ideas for that target's pillar. `pause` starts no new work while running agents finish, and keeps the queue and worktrees; `resume` fills the free slots again. Set `End` in the plan (`18:00` or `3h`) or mid-run (`set End 19:30`), and the run starts `stop` on its own one T_ITER before that time.
-
-To list what runs left in a repo, at any time, run `bash skills/my-iterative-optimization/footprint.sh <REPO>`: it prints each leftover with its delete command and deletes nothing.
-
-After you edit the skill, change a check script or change the skill's layout, run `bash skills/my-iterative-optimization/checks.sh`: it runs `check.sh` and every `*-check.sh` in the skill's directory (found by name, so a new check runs without an edit to `checks.sh`), prints each script's name followed by its output, and ends with `OK (<n> checks)`, or `FAIL: <names>` and exit 1. Each check also runs on its own (`bash skills/my-iterative-optimization/<script>`):
-
-- `check.sh`: the SKILL.md frontmatter, that each prompt template's placeholder table lists exactly the placeholders its prompt uses, that every `section N` reference has a `## N.` heading in SKILL.md, and that every reply literal SKILL.md acts on (such as `MERGED: yes` or `timeout-partial`) is defined in a role prompt's reply format; prints `OK` or one `FAIL` line per defect.
-- `source-check.sh`: that every plan input, setup step and section paragraph that a prompt's placeholder table names still exists in `SKILL.md`; prints each row that points at a missing one.
-- `format-check.sh`: that every table row in the skill's `.md` files and in this section has as many cells as its header row, and that every `.sh` file has LF line endings and passes `bash -n`; prints `OK` or one `FAIL <file>:<line>` line per defect.
-- `measure-check.sh`: the behavior of `measure.sh` (run it after a change to `measure.sh`); prints `OK`, or one `FAIL` line per broken case.
-- `index-check.sh`: the behavior of `index.sh`; prints `OK`, or one `FAIL` line per broken case.
-- `footprint-check.sh`: the behavior of `footprint.sh` on a temp repo with seeded leftovers; prints `OK (<n> assertions)`, or one `FAIL` line per broken assertion.
-- `seed-check.sh`: that each check still catches its defect class (run it after you change a check script or the skill's layout). It seeds known defects (an unlisted placeholder, a `section 99` reference, a removed reply field, a renumbered setup step, a changed frontmatter name) into a temp copy of the skill and prints `OK (<n> seeds caught)`, or one `MISSED <seed>` line per defect its check let through. To cover a new defect class, add one row to its seed table.
-- `install-check.sh`: whether the installed copy matches the repo (see above). Its result depends on the machine, not on the repo, so `checks.sh` reports `not installed` as skipped and a differing installed copy as `differs` in its summary, and neither fails the run.
-
-Each experimenter commit carries the trailers `Optimize-Run: <YYYYMMDD-HHMM>` (the run's start time) and `Target: <Pillar>: <Target>`, so `git log --grep 'Optimize-Run: <stamp>'` lists one run's commits and `git log --grep 'Target: <Pillar>: <Target>'` one target's.
-
-### `teaching-video` (Claude Code)
-
-Claude Code skill: turns a topic or study material (notes, a chapter, a paper, code) into a short MP4 that teaches it. Claude plans the lesson (hook, intuition, mechanism, worked example, pitfall, recap, check question), writes the narration and a storyboard, and builds one animated HTML scene per step. `make_video.py` narrates each beat with text-to-speech, seeks the scenes frame by frame in headless Chromium so the picture follows the narration, and encodes video, voice and captions with ffmpeg. Narration backends: `edge` (online Microsoft neural voices, including Hungarian; the narration text goes to Microsoft), `sapi` (Windows voices, offline) and `none` (captions only). The video is in English unless you name another language. Mode `storyboard` stops after the storyboard.
-
-**Requires**
-
-- Python 3.9+ (`python3` on macOS and Linux, `python` or `py -3` on Windows), `ffmpeg` and `ffprobe` on your PATH
-- `python -m pip install playwright edge-tts`, then `python -m playwright install chromium`
-- `python skills/teaching-video/make_video.py --doctor` checks all of these and prints the install command for each missing tool; add `--install` to run those commands and check again
+- Mid-run commands: `status`, `set <value> <new>`, `idea <Target>: <text>`, `pause`, `resume`, `stop`, `stop now`, and `End` (`18:00` or `3h`).
+- Commit trailers: `Optimize-Run: <YYYYMMDD-HHMM>` and `Target: <Pillar>: <Target>`.
+- Leftover audit (read-only): `bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>`.
+- Full self-check suite (9 checks: `check.sh`, `source-check.sh`, `format-check.sh`, `measure-check.sh`, `index-check.sh`, `footprint-check.sh`, `seed-check.sh`, `install-check.sh`):
 
 ```bash
-cp -R skills/teaching-video ~/.claude/skills/
-```
-
-Then use it inside Claude Code:
-
-```
-/teaching-video "How a hash map finds a value"
-/teaching-video storyboard "Bayes' theorem for doctors reading test results"
-/teaching-video "Explain docs/architecture.md to new team members, in Hungarian"   # internal material: no online voice unless you allow it
+bash plugins/agentic-engineering/skills/iterative-optimization/checks.sh
 ```
 
 ## Plugin: preference-tracker
@@ -306,7 +293,7 @@ Example: after installing, work in Claude Code as usual. When you correct Claude
 
 ### `my-iterative-optimization` — fork
 
-[`chatgpt/my-iterative-optimization/`](chatgpt/my-iterative-optimization/) is a **ChatGPT fork, not the original** [`Claude Code skill`](skills/my-iterative-optimization/). The source revision and port differences are recorded in [FORK.md](chatgpt/my-iterative-optimization/FORK.md). The original remains unchanged.
+[`chatgpt/my-iterative-optimization/`](chatgpt/my-iterative-optimization/) is a **ChatGPT fork, not the main cross-tool skill** now maintained at [`plugins/agentic-engineering/skills/iterative-optimization/`](plugins/agentic-engineering/skills/iterative-optimization/). The source revision and port differences are recorded in [FORK.md](chatgpt/my-iterative-optimization/FORK.md). The plugin skill remains the single source of truth.
 
 This is a complete skill directory with `SKILL.md`, role/workflow references, OpenAI UI metadata and a Python measurement helper. Provide the whole directory's files to ChatGPT's skill editor or `@skill-creator`; supported installation options depend on your account and surface (see the [OpenAI skill guide](https://learn.chatgpt.com/docs/build-skills)). Invoke the installed skill as `@my-iterative-optimization`. The same folder can be installed as a Codex skill and invoked as `$my-iterative-optimization`.
 

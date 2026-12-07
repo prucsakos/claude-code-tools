@@ -47,13 +47,13 @@ Target: {{TARGET}} ({{KIND}}). Other selected targets: {{OTHER_TARGETS}}.
 ## Your workspace
 
 - Worktree: `{{WT}}` (branch `{{BRANCH}}`, base commit `{{BASE_SHA}}`)
-- Work only inside this worktree. Use absolute paths and `git -C {{WT}}`. Never edit a file outside this worktree, and never touch `{{REPO}}`.
+- Work only inside this worktree. Use absolute paths and `git -C {{WT}}`. Never edit a file outside this worktree (except explicitly assigned external evidence/output paths), and never touch `{{REPO}}`. Run `measure.sh`, `index.sh`, and POSIX subshells in Bash (Git Bash on Windows, not PowerShell or WSL).
 
 ## Time budgets: strict
 
 - Test program: one run may take at most {{T_TEST}}. `measure.sh` kills a longer run, prints `TIMEOUT` and stops measuring. A candidate that times out is a result: report it, do not retry it.
 - Iteration: {{T_ITER}} for your whole task, report included. Deadline: **{{DEADLINE}}** (machine clock; check it with `date +%H:%M:%S`).
-- Give every Bash call an explicit `timeout` that ends before the deadline. A call without one stops at 120 s, and the maximum is 600 s. If a measurement can take longer, run it with `run_in_background: true` and wait for its completion notification.
+- Enforce a command timeout ending before the deadline on every shell call: explicit Bash `timeout` in Claude Code (120 s default, 600 s max foreground; use `run_in_background=true` for longer runs), GNU `timeout --kill-after=5s` plus `NotificationTimeoutSeconds` in Antigravity CLI, or GNU `timeout --kill-after=5s` in Codex (a host wait/yield interval is not a process timeout).
 - Before each step, check the clock. If the next step cannot finish before the deadline, skip to the report with `STATUS: timeout-partial`.
 - If you get a message that starts with `TIME UP`, stop at once and report with `STATUS: timeout-partial` and whatever you measured so far.
 

@@ -13,7 +13,7 @@
     {
       "name": "agentic-engineering",
       "source": "./plugins/agentic-engineering",
-      "description": "Six empirical thinking models & staged-subagent engineering loop (ae-00-orchestrate..ae-06-verify-on-main, passive AGENTS.md, Fix/Feature T1-T4, never merges PRs)"
+      "description": "Shared engineering hygiene plus two skill sets: Staged Delivery (sd-00..sd-06) and cross-tool Iterative Optimization (never merges PRs)"
     }
   ]
 }

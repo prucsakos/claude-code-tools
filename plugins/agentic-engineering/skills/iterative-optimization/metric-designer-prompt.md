@@ -31,7 +31,7 @@ The run has not started yet. Write nothing in the repository, in the run directo
 
 ## How to work
 
-Deadline: **{{DEADLINE}}** (check it with `date +%H:%M:%S`). Give every Bash call an explicit `timeout` of at most {{T_TEST}} seconds. If you get a message that starts with `TIME UP`, reply at once with what you have.
+Deadline: **{{DEADLINE}}** (check it with `date +%H:%M:%S`). Enforce a command timeout of at most {{T_TEST}} seconds (and before the deadline) on every shell call (explicit tool timeout, or GNU `timeout --kill-after=5s`), and run candidate commands in Bash (Git Bash on Windows, not PowerShell or WSL). If you get a message that starts with `TIME UP`, reply at once with what you have.
 
 1. List candidate components from the targets, `pillars.md` and the tools the repo already has.
 2. Run each candidate 3 times, output to the temp dir. Three equal values make it deterministic. Drop a candidate that fails, varies more than it can move, or breaks a component rule.

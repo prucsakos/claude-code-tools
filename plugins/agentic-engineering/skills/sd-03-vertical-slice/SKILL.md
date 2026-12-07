@@ -1,15 +1,15 @@
 ---
-name: ae-03-vertical-slice
+name: sd-03-vertical-slice
 description: >-
-  Stage 2b (OPT-IN ONLY — Model 5). Decomposes a large multi-service feature or
-  epic into a Day-0 stack of coherent vertical PR slices behind feature flags.
-  CRITICAL: ONLY activate when the user EXPLICITLY asks to vertically slice or
-  stack PRs. Never trigger automatically.
+  Stage 2b of the Staged Delivery loop (OPT-IN ONLY — Model 5). Decomposes a
+  large multi-service feature or epic into a Day-0 stack of coherent vertical
+  PR slices behind feature flags. CRITICAL: ONLY activate when the user
+  EXPLICITLY asks to vertically slice or stack PRs. Never trigger automatically.
 ---
 
 # 03 · Vertical Slice (Strictly User-Invoked Only)
 
-> **Activation Guard:** Never run this skill automatically or proactively suggest splitting a task into stacked PRs unless the user **explicitly** asks to slice vertically or invokes `ae-03-vertical-slice`.
+> **Activation Guard:** Never run this skill automatically or proactively suggest splitting a task into stacked PRs unless the user **explicitly** asks to slice vertically or invokes `sd-03-vertical-slice`.
 
 ## Goal
 Prevent multi-thousand-line monolith branches that rot against `main` by decomposing an epic on **Day 0** into small, independently testable, vertically coherent PRs (target ≤600 LOC / ≤12 files per slice).

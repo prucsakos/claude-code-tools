@@ -1,7 +1,7 @@
 {
   "name": "agentic-engineering",
-  "version": "0.1.0",
-  "description": "Six empirical thinking models and a staged-subagent engineering loop (Fix/Feature T1-T4, Pre-Flight, Measure & Prune, Formal Proof, Adversarial Hunter-Skeptic-Reproducer, Verify on Main). Never merges PRs.",
+  "version": "0.2.0",
+  "description": "Shared engineering hygiene plus two skill sets: Staged Delivery (sd-00..sd-06) and Iterative Optimization (parallel multi-pillar search, benchmarking, and verified batch integration). Never merges PRs.",
   "author": {
     "name": "Ákos Prucs"
   },
@@ -11,15 +11,18 @@
   "keywords": [
     "engineering",
     "skills",
+    "staged-delivery",
     "adversarial-review",
     "pre-flight",
     "formal-verification",
+    "iterative-optimization",
+    "benchmarking",
     "workflows"
   ],
   "interface": {
     "displayName": "Agentic Engineering",
-    "shortDescription": "Six thinking models & staged-subagent engineering loop (never merges PRs)",
-    "longDescription": "Passive always-on engineering hygiene plus ordered standalone and orchestrated skills: ae-00-orchestrate, ae-01-pre-flight, ae-02-measure-and-prune, ae-03-vertical-slice (opt-in), ae-04-formal-verify, ae-05-adversarial-review, and ae-06-verify-on-main.",
+    "shortDescription": "Staged Delivery (sd-00..sd-06) & Iterative Optimization skill sets (never merges PRs)",
+    "longDescription": "Passive always-on engineering hygiene plus two skill sets: Staged Delivery (sd-00-orchestrate, sd-01-pre-flight, sd-02-measure-and-prune, sd-03-vertical-slice opt-in, sd-04-formal-verify, sd-05-adversarial-review, sd-06-verify-on-main) and Iterative Optimization (iterative-optimization).",
     "developerName": "Ákos Prucs",
     "category": "Developer Tools",
     "capabilities": [
@@ -28,8 +31,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Use ae-00-orchestrate to work through this task",
-      "Run ae-05-adversarial-review on this branch"
+      "Use sd-00-orchestrate to work through this task",
+      "Run sd-05-adversarial-review on this branch",
+      "Use iterative-optimization to make this project faster without changing its output"
     ]
   }
 }

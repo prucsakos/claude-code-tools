@@ -1,7 +1,7 @@
 ---
-name: ae-06-verify-on-main
+name: sd-06-verify-on-main
 description: >-
-  Stage 6 of the Agentic Engineering loop (Model 3). Merges current origin/main,
+  Stage 6 of the Staged Delivery loop (Model 3). Merges current origin/main,
   runs local CI lanes and targeted behavioral tests, audits the diff for stray
   suppressions or band-aids, and drafts a <=1,500-char plain-English behavioral
   PR summary. NEVER merges the PR (user-only action).

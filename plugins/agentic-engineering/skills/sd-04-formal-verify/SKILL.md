@@ -1,7 +1,7 @@
 ---
-name: ae-04-formal-verify
+name: sd-04-formal-verify
 description: >-
-  Stage 4 of the Agentic Engineering loop (Model 4). Evaluates state-machine,
+  Stage 4 of the Staged Delivery loop (Model 4). Evaluates state-machine,
   concurrency, lease/lock, retry-cap, billing/budget, or security-transition
   invariants and verifies them mechanically with TLA+/TLC or Lean 4 when
   applicable, mapping proven invariants 1:1 back to runtime tests.

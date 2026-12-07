@@ -4,7 +4,7 @@
 
 - Original author: prucsakos (Ákos Prucs).
 - Repository: [prucsakos/claude-code-tools](https://github.com/prucsakos/claude-code-tools).
-- Original directory: [`skills/my-iterative-optimization/`](https://github.com/prucsakos/claude-code-tools/tree/main/skills/my-iterative-optimization).
+- Original directory: [`plugins/agentic-engineering/skills/iterative-optimization/`](https://github.com/prucsakos/claude-code-tools/tree/main/plugins/agentic-engineering/skills/iterative-optimization) (formerly `skills/my-iterative-optimization/`).
 - Source revision used for this port: [`52b89bd27e0864fdf725dbbf44c0743a9510275e`](https://github.com/prucsakos/claude-code-tools/tree/52b89bd27e0864fdf725dbbf44c0743a9510275e/skills/my-iterative-optimization).
 - Port date: 2026-11-06.
 - Variant: ChatGPT / OpenAI skill, with capability-based execution and optional Codex use.

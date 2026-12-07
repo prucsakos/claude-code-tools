@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Structural self-check of this skill. Run it after editing any of the skill's files:
-#   bash skills/my-iterative-optimization/check.sh
+#   bash plugins/agentic-engineering/skills/iterative-optimization/check.sh
 # It checks structure, never wording:
 #   1. SKILL.md frontmatter: name equals the folder name; description has 1 to 1024 characters.
 #   2. Each *-prompt.md: every {{X}} below the first --- line is listed in the placeholder
