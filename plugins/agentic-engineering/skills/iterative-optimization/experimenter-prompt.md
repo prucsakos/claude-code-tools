@@ -63,11 +63,11 @@ bash {{MEASURE_SH}} <dir> {{R}} {{T_TEST_SECONDS}} {{MODE}} {{LOCK}} '{{MEASURE_
 
 It prints one value per run, or `TIMEOUT` / `FAIL <code>`, and waits for the lock when one is given.
 
-1. **Base:** given values: `{{BASE_VALUES}}`. If `none`, measure `{{WT}}` before you change anything.
+1. **Base:** given values: `{{BASE_VALUES}}`. If `none`, measure `{{WT}}` before you change anything. If MEASURE_CMD prints per-size values that you lack, save one base run's full output now with `bash {{MEASURE_SH}} {{WT}} 1 {{T_TEST_SECONDS}} time {{LOCK}} '{ <MEASURE_CMD>; } > <file outside {{WT}}>'`.
 2. **Implement** the smallest change that does the idea. No special-casing of the measured input.
 3. **Correctness:** run `{{CORRECT_CMD}}` in `{{WT}}`. If it fails and you cannot fix it quickly, report `STATUS: failed` with `CORRECTNESS: fail (<detail>)`.
 4. **Commit** (below).
-5. **Candidate:** measure `{{WT}}` again. If MEASURE_CMD prints per-size values, report them for base and candidate.
+5. **Candidate:** measure `{{WT}}` with the same command, and save one run's per-size output as in step 1.
 6. **Output check:** `{{OUTPUT_CHECK}}`. If not `none`, run its command once on your commit and once on the base (`git -C {{WT}} checkout --detach {{BASE_SHA}}`, then `git -C {{WT}} checkout {{BRANCH}}`), each into a new folder outside `{{WT}}`, through `bash {{MEASURE_SH}} {{WT}} 1 {{T_TEST_SECONDS}} time {{LOCK}} '<command> <folder>'`. Compare the folders by its rule.
 
 ## Kind: build
@@ -78,7 +78,7 @@ Acceptance criteria, fixed before you started:
 
 Evidence form: {{EVIDENCE_FORM}}. Screenshots: `{{SHOTS}}`. If not `none`, the base screenshots are in `{{BEFORE}}`, and you capture yours once with `bash {{MEASURE_SH}} {{WT}} 1 {{T_TEST_SECONDS}} stdout {{LOCK}} '{{EVIDENCE_CMD}} {{SHOTS}}'`.
 
-1. **Build** the smallest complete version that meets every criterion, in the existing architecture and design system, reachable by its users (route, command or menu entry), with existing behavior unchanged. Add tests when the evidence form includes tests.
+1. **Build** the smallest complete version that meets every criterion, in the existing architecture and design system, reachable by its users (route, command or menu entry), with existing behavior unchanged. Add tests when the evidence form includes tests, and none otherwise.
 2. **Correctness:** run `{{CORRECT_CMD}}` and your new tests. On a failure you cannot fix quickly, report `STATUS: failed`.
 3. **Commit** (below), new tests included.
 4. **Evidence:** capture the screenshots, if any. For each criterion, name evidence the orchestrator can re-check in the committed diff: a test name with its output line, a screenshot path, or a `file:line` quote. Report evidence only, no verdicts.
@@ -96,7 +96,7 @@ Rubric, fixed before you started; the orchestrator judges your change against it
 
 ## Commit
 
-Keep each file's line endings: if `git -C {{WT}} diff --stat` shows many more changed lines than `git -C {{WT}} diff --stat --ignore-cr-at-eol`, your editor changed them, so restore them (`sed -i 's/\r*$/\r/' <file>` for CRLF, `sed -i 's/\r$//' <file>` for LF). Stage only the idea's files, not measurement output or caches. Commit once:
+Keep each file's line endings: if `git -C {{WT}} diff --stat` shows many more changed lines than `git -C {{WT}} diff --stat --ignore-cr-at-eol`, your editor changed them; check the base file with `git -C {{WT}} show HEAD:<file> | grep -c -U $'\r'` (0 = LF) and restore them (`sed -i 's/\r*$/\r/' <file>` for CRLF, `sed -i 's/\r$//' <file>` for LF). Stage only the idea's files, not measurement output or caches. Commit once:
 
 `git -C {{WT}} add <files> && git -C {{WT}} commit -m "opt({{ID}}): <one-line change>" --trailer "Optimize-Run: {{RUN}}" --trailer "Target: {{TARGET}}"`
 

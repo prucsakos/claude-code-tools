@@ -3,7 +3,7 @@
 Fill `{{TARGETS}}` with one block per target of the pillar, keeping the line of its kind:
 
 ```
-### <Pillar>: <Target> (<kind>): <one-line definition from pillars.md>
+### <Pillar>: <Target> (<kind>): <the target's definition from pillars.md>
 - Optimize: metric <name, unit, direction>; current baseline <Bk median and runs>. Lock off: measure with `bash <MEASURE_SH> <WT> 1 <T_TEST_SECONDS> <MODE> none '<MEASURE_CMD>'`. Lock on: the baseline is current; run the program, profilers included, at most once, as `bash <MEASURE_SH> <WT> 1 <T_TEST_SECONDS> time <LOCK> '<command>'`, with profiler output outside the repository.
 - Build: items in MAIN so far, items left before the cap, increments still to come, the evidence form. For a UI target, look at the screens at most once: `bash <MEASURE_SH> <WT> 1 <T_TEST_SECONDS> stdout <RUN_DIR>/measure.lock '<EVIDENCE_CMD> <RUN_DIR>/shots/researcher-<pillar>'`.
 - Judged: the rubric criteria, items in MAIN so far, items left before the cap.
@@ -45,7 +45,7 @@ Deadline: **{{DEADLINE}}** (`date +%H:%M:%S`); use the time until then. Give eve
 1. Reach `{{ORCHESTRATOR}}` with your host's messaging tool: `SendMessage` in Claude Code (load it with `ToolSearch` `select:SendMessage` if needed), `send_message` in Antigravity CLI, `collaboration.send_message` in Codex; in the sequential fallback, return the ideas.
 2. Investigate. Optimize targets: find where the metric is spent; read and profile, running each measurement at most twice, as its line above says. Build targets: find what users miss, from the code, docs, README, TODOs and screens. You may search the web for known techniques.
 3. Think wide before you choose: per target, write down at least 5 directions, at least 2 of them beyond the obvious fix, and one from this round's lens: {{LENS}}. Only then check the STATE table for repeats.
-4. Per target, send the best **conservative** idea (small, safe, likely gain) and the best **bold** one (bigger and less certain, but still one change that can be tested on its own). Skip gains that would vanish in the run-to-run noise. Each idea belongs to one target and is independent of the others. Size ideas by scope, not by how long you expect them to take; for a build item with several parts, send its first working increment and name the rest under EVIDENCE. Gains from gaming or from a weakened check (edited tests, benchmark code, inputs, reference outputs, rules, thresholds) do not count.
+4. Per target, send the best **conservative** idea (small, safe, likely gain) and the best **bold** one (bigger and less certain, but still one change that can be tested on its own). Skip gains that would vanish in the run-to-run noise. Each idea belongs to one target and is independent of the others. Size ideas by scope, not by how long you expect them to take; for a build item with several parts, send its first working increment and name the rest under EVIDENCE. Gains from gaming or from a weakened check (edited tests, benchmark code, inputs, reference outputs, rules, thresholds) do not count; build and tool configuration changes that still run the same work are fine.
 5. Send each idea as its own message, best first, in this format:
 
 ```

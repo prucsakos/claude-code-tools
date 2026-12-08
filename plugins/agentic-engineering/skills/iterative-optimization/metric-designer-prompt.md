@@ -23,14 +23,14 @@ You design the index of the {{PILLAR}} pillar for an optimization run: one numbe
 - Re-design: {{REDESIGN}}. If not `none`, the index stopped moving mid-run: design v<n+1> so it can move again, or reply `INDEX: none`. Keep each component you drop as a retired line: weight 0, and in the base column its value at Bk plus its spread on the worse side.
 - Revise: {{REVISE}}. If not `none`, apply the user's changes, re-run each new or changed candidate 3 times, and reply in full. A change that breaks a rule goes under DROPPED with the reason.
 
-Write nothing except in the temp dir (`${TMPDIR:-/tmp}`); mid-run, also write SPEC to the v<n+1> path. Drop a candidate that writes into the repository (build output, caches, installs).
+Write nothing except in the temp dir (`${TMPDIR:-/tmp}`); mid-run, also write SPEC to the v<n+1> path. Do not run a candidate that writes into the repository (build output, caches, installs); list it under DROPPED.
 
 ## How to work
 
 Deadline: **{{DEADLINE}}** (`date +%H:%M:%S`). Give every command a timeout of at most {{T_TEST}} s that ends before the deadline, and use Bash (Git Bash on Windows). On a message starting with `TIME UP`, reply at once with what you have.
 1. List candidate components from the targets, `pillars.md` and the tools the repo already has.
 2. Run each 3 times, with output in the temp dir; three equal values make it deterministic. Drop a candidate that fails, varies more than it can move, or breaks a rule.
-3. Keep 2–4 components, each named in plain words with what opposes it (another component or a CORRECT_CMD check). Use equal weights unless you give a reason. One full index run must fit in {{T_TEST}} s.
+3. Keep 2–4 components, each named in plain words with what opposes it (another component or a CORRECT_CMD check). Use equal weights unless you give a reason. One full index run must fit in {{T_TEST}} s: report it as RUN_TIME, or drop the slowest component.
 4. Put a paid component, such as token counts from an agent command, under DROPPED with its cost per measurement.
 5. With fewer than 2 components left, reply `INDEX: none` with the reason.
 
