@@ -198,7 +198,7 @@ flowchart TD
 
 **`iterative-optimization` mid-run controls, footprint, and self-checks**
 
-- Mid-run commands: `status`, `set <value> <new>`, `idea <Target>: <text>`, `pause`, `resume`, `stop`, `stop now`, and `End` (`18:00` or `3h`).
+- Mid-run commands: `status`, `set <value> <new>`, `idea <Target>: <text>`, `pause`, `resume`, `stop` and `stop now`.
 - Commit trailers: `Optimize-Run: <YYYYMMDD-HHMM>` and `Target: <Pillar>: <Target>`.
 - Leftover audit (read-only): `bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>`.
 - Full self-check suite (9 checks: `check.sh`, `source-check.sh`, `format-check.sh`, `measure-check.sh`, `index-check.sh`, `footprint-check.sh`, `seed-check.sh`, `install-check.sh`):

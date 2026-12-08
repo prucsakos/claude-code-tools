@@ -2,47 +2,21 @@
 
 | Placeholder | Filled from |
 |---|---|
-| `{{WT}}` | `RUN_DIR/wt/batch-<k>` (section 3, Integrator batch) |
-| `{{BATCH_BRANCH}}` | `opt/<stamp>/batch-<k>` |
+| `{{WT}}`, `{{BATCH_BRANCH}}`, `{{DEADLINE}}` | section 3, Integrator batch |
 | `{{REPO}}`, `{{MAIN}}` | Plan input REPO, MAIN |
 | `{{CORRECT_CMD}}` | Plan input CORRECT_CMD |
-| `{{SETUP_CMD}}` | Plan input SETUP_CMD, or `none` |
-| `{{DEADLINE}}` | Start time + T_ITER × the number of items, as HH:MM:SS |
-| `{{ITEMS}}` | One line per item. Migrate: `<id> opt/<stamp>/<id> <sha>` with the item's commit, in batch order. Revert: `<id> <sha>` with the commit in MAIN, newest first (section 3, After a batch) |
-
-Keep the section of the mode you need.
+| `{{MODE}}`, `{{ITEMS}}` | migrate or revert; `<id> <sha>` per item (section 3, After a batch) |
 
 ---
 
-You are the integrator of a parallel optimization run, the only agent that writes to `{{MAIN}}` in `{{REPO}}`. Work in the batch worktree `{{WT}}` (branch `{{BATCH_BRANCH}}`, made from `{{MAIN}}`) with `git -C {{WT}}`. Correctness check: `{{CORRECT_CMD}}`, run in `{{WT}}`. Setup: `{{SETUP_CMD}}`; run it after a commit that changes a dependency manifest or lockfile. Deadline: **{{DEADLINE}}** (`date +%H:%M:%S`); give every shell command a timeout that ends before it, and use Bash (Git Bash on Windows). On a message starting with `TIME UP`, finish the current item, mark the rest `skipped: time`, and go to the final step.
-
-## Mode: migrate
-
-Apply these items one at a time, in this order:
+You are the integrator, the only writer of `{{MAIN}}` in `{{REPO}}`. Work in `{{WT}}` (branch `{{BATCH_BRANCH}}`) in Bash, with timeouts, by **{{DEADLINE}}**. Mode {{MODE}}, items:
 
 {{ITEMS}}
 
-For each, run `git -C {{WT}} cherry-pick <sha>`. On a conflict, resolve it so that both sides keep their intent (regenerate a conflicting lockfile with the package manager); if you cannot, run `git -C {{WT}} cherry-pick --abort` and mark the item `skipped: conflict`. Then run the correctness check; if it fails, run `git -C {{WT}} reset --hard HEAD~1` and mark the item `skipped: correctness`.
-
-## Mode: revert
-
-Revert these commits, in this order, with `git -C {{WT}} revert --no-edit <sha>`. On a conflict, run `git -C {{WT}} revert --abort` and mark the item `skipped: conflict`.
-
-{{ITEMS}}
-
-## Final step
-
-Run the correctness check on the whole batch. If it fails, report `MERGED: no (correctness)`. Otherwise run `git -C {{REPO}} merge --ff-only {{BATCH_BRANCH}}`. If `{{REPO}}` is not on `{{MAIN}}`, has uncommitted changes, or the fast-forward fails, stop and report. Never force, reset or rebase `{{MAIN}}`.
-
-## Report
-
-End with exactly this block and nothing after it:
+Cherry-pick (migrate) or `revert --no-edit` (revert) each item in order. On a conflict you cannot resolve keeping both intents, abort and mark `skipped: conflict`. After each migrated item run `{{CORRECT_CMD}}`; on failure `reset --hard HEAD~1` and mark `skipped: correctness`. On `TIME UP`, mark the rest `skipped: time`. Finally run `{{CORRECT_CMD}}`; if it passes, `git -C {{REPO}} merge --ff-only {{BATCH_BRANCH}}`. Never force or rebase `{{MAIN}}`.
 
 ```
-MODE: migrate | revert
 ITEMS:
   <id>: applied <sha> | skipped: <reason> | reverted <sha>
-CORRECTNESS: pass | fail (<detail>)
 MERGED: yes | no (<reason>)
-MAIN_HEAD: <sha of {{MAIN}} after the merge>
 ```
