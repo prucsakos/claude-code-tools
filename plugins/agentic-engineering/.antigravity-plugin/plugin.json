@@ -1,7 +1,7 @@
 {
   "name": "agentic-engineering",
   "displayName": "Agentic Engineering",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shared engineering hygiene plus two skill sets: Staged Delivery (sd-00..sd-06: Fix/Feature T1-T4, Pre-Flight, Measure & Prune, Formal Proof, Adversarial Hunter-Skeptic-Reproducer, Verify on Main) and Iterative Optimization (parallel multi-pillar search, benchmarking, and verified batch integration). Never merges PRs.",
   "category": "Developer Tools",
   "author": {
