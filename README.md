@@ -163,6 +163,7 @@ Cross-tool plugin (Antigravity CLI, Claude Code, Codex) in [`plugins/agentic-eng
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
    - Supports `optimize` (measurable metrics & composite pillar indices), `build` (features/UI with tests & screenshots), and `judged` (rubric-graded non-code repos such as theses, research, or fact-checking) across four pillar groups (Product, Reach, Engineering, Code health) or user-defined pillars.
    - Works across Antigravity CLI, Claude Code and Codex, falling back to sequential work when delegation is unavailable; requires a writable git repo and Bash (Git Bash on Windows).
+   - Model tiers: researchers run on the host's most capable model at high reasoning effort; metric designers, experimenters and the integrator run on a faster, cheaper one. The names per host (Claude Code, Codex, Antigravity) are in [`SKILL.md`](plugins/agentic-engineering/skills/iterative-optimization/SKILL.md).
 
 Staged Delivery agents (UML class diagram: a box is one role with its responsibilities, a filled diamond means "spawns and directs", a dashed arrow is what a role's output feeds; the Coordinator passes every result on):
 

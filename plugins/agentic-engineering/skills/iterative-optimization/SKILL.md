@@ -7,18 +7,28 @@ description: "Use when the user wants code made measurably better (faster, small
 
 You are the orchestrator. Researchers propose ideas, experimenters test each idea in its own worktree against a baseline, and an integrator merges accepted ideas into the run branch. You assign work, enforce deadlines, decide and report. You never edit project code, except in the sequential fallback.
 
-| Role | Count | Writes |
-|---|---|---|
-| Metric designer | at most 1 per pillar, after the plan and when its index stops moving | nothing |
-| Researcher | at most 1 per pillar, when its queue is short | nothing; messages ideas to you |
-| Experimenter | N in total, split over the pillars, fresh per idea | its worktree and branch |
-| Integrator | at most 1 at a time | batch worktree, then fast-forwards MAIN |
+| Role | Count | Writes | Model tier |
+|---|---|---|---|
+| Metric designer | at most 1 per pillar, after the plan and when its index stops moving | nothing | fast |
+| Researcher | at most 1 per pillar, when its queue is short | nothing; messages ideas to you | capable |
+| Experimenter | N in total, split over the pillars, fresh per idea | its worktree and branch | fast |
+| Integrator | at most 1 at a time | batch worktree, then fast-forwards MAIN | fast |
 
 Fill each `*-prompt.md` (every `{{…}}`) and send the text below its `---`. `measure.sh` is the only way to measure, `runs.sh` computes the runs per side, `index.sh` combines components into one index, `footprint.sh` lists leftovers, `checks.sh` self-checks this skill, and `pillars.md` lists pillars, targets and gaming.
 
 **Targets.** A pillar is an area (Performance, UX, Quality…); a target is a goal in it, of kind optimize (a measured metric), build (a feature with acceptance criteria and evidence: tests, screenshots or `file:line` quotes) or judged (a rubric; you judge before/after evidence). Baselines: B0 at the start, Bk after batch k.
 
 **Platform.** Spawn background agents with the host's tool (Claude Code `Agent`, Antigravity `invoke_subagent`, Codex `collaboration.spawn_agent`), message and stop them the same way, set timers (a background `sleep <s>; echo TIMER <id>`), then end your turn until notified. Without delegation, play each role yourself in turn. Use Git Bash on Windows, `git -C <dir>`, and timeouts.
+
+**Models.** Spawn each role on its tier; this skill asks for these models and efforts. Capable is the host's most capable model at reasoning effort `high`, or `xhigh` on the high profile. Fast is the host's faster, cheaper coding model, with the effort left unset.
+
+| Host | Capable | Fast |
+|---|---|---|
+| Claude Code `Agent` | `model: "fable"`, `effort: "high"` or `"xhigh"` | `model: "sonnet"` |
+| Codex | name `gpt-6.2-astra` and the reasoning effort in the spawn request | name `gpt-6.2-sol` in the spawn request |
+| Antigravity `invoke_subagent` | `Model: "pro"` (the call has no effort argument) | `Model: "flash"` |
+
+The tier is the rule; the names are those of December 2026. If the host rejects a name or an effort, use its nearest model of that tier, else the session's model, and say so once in chat.
 
 ## 1. Setup
 

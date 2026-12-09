@@ -17,6 +17,7 @@ Cross-tool plugin (Antigravity CLI, Claude Code, Codex) bundling shared passive 
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
    - Supports three target kinds (`optimize` metrics & composite indices, `build` features/UI with tests & screenshots, and `judged` rubric work such as theses/research/fact-checks), three run profiles (`low`/`medium`/`high`) that set the number of parallel experimenters and the research time, `auto` vs. `review` batch modes, mid-run steering (`status`, `set`, `idea`, `pause`, `resume`, `stop`, `stop now`), automatic regression reverts, and PR patch notes.
    - Works across Antigravity CLI, Claude Code and Codex, falling back to sequential work when subagent delegation is unavailable; requires a git repository and Bash (Git Bash on Windows).
+   - Model tiers: researchers run on the host's most capable model at high reasoning effort; metric designers, experimenters and the integrator run on a faster, cheaper one. The names per host (Claude Code, Codex, Antigravity) are in the skill's `SKILL.md`.
    - Self-checks: run `bash plugins/agentic-engineering/skills/iterative-optimization/checks.sh` after editing any file in `skills/iterative-optimization/`.
    - Artifact audit: run `bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>` to list run leftovers read-only.
 
