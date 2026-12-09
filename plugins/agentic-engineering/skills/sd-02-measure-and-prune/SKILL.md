@@ -1,28 +1,32 @@
 ---
 name: sd-02-measure-and-prune
 description: >-
-  Stage 2 of Staged Delivery. Takes a real before-measurement when the task has a
-  latency, throughput or CI-time dimension, and lists the dead or superseded code
-  to delete before anything new is added.
+  Stage 2 of the Staged Delivery loop (Model 2). Enforces measurement-first
+  benchmarking before optimizing latency/throughput/CI budgets and identifies
+  dead or superseded code paths to delete before adding new abstractions.
 ---
 
-# 02 · Measure First and Prune
+# 02 · Measure First & Prune
 
-Stops speculative optimization and additive bloat before implementation. One subagent (or one pass) does both parts.
+Prevent speculative optimization and additive bloat before implementation begins.
 
-## A. Before-measurement
+Spawn a focused Benchmark & Prune subagent, or run this pass before implementation, with two tasks.
 
-Does the task have a performance, latency, throughput, memory, build-time or CI-timeout dimension?
-- **Yes:** run a minimal reproducible measurement on the **real** code path, service or CI telemetry, not a synthetic guess. Record `config | n | p50 | p95 | wall | bottleneck`, and state what is **not** the bottleneck, so the builder does not optimize the wrong layer.
-- **No:** record `Measurement: N/A — purely functional change` and go to part B. Invent no benchmark.
+## Part A: real before-measurement
+Check whether the task has any performance, latency, throughput, memory, build-time or CI-timeout dimension.
+- If YES:
+  1. Write or run a minimal, reproducible measurement script against the real code path, service or historical CI telemetry (not synthetic guesses).
+  2. Record a compact before-table (`config | n | p50 | p95 | wall | bottleneck`).
+  3. State explicitly what is not the bottleneck, so that the builder does not optimize the wrong layer.
+- If NO (purely functional / correctness change): Record `Measurement: N/A — purely functional change (no latency/throughput/timeout claim)` in one line and move immediately to Part B. Do not invent pointless benchmarks.
 
-## B. Pruning audit
-
-From the target files and adjacent modules:
-1. Which existing helper already does ≥70% of this? Reuse it.
-2. Which code paths, flags, adapters or tests does this change supersede? Delete them in the same PR.
-3. Which abstractions must not be introduced (single-caller wrappers, speculative registries)?
+## Part B: pruning & deletion audit
+Inspect the target files and adjacent modules to answer:
+1. What existing helper already does ≥70% of this? Reuse it instead of duplicating.
+2. What code paths, flags, dead adapters or obsolete tests become superseded by this change and should be DELETED in the same PR?
+3. What abstractions should NOT be introduced? Avoid single-caller wrappers and speculative registries.
 
 ## Deliverable
-
-Half a page: the baseline table or the `N/A` line, and the delete and reuse list as `file:symbol` entries for Stage 3.
+Return a half-page brief:
+- Baseline Measurement: the table, or the 1-line `N/A`.
+- Delete / Reuse List: exact `file:symbol` entries to delete or reuse during Stage 3.
