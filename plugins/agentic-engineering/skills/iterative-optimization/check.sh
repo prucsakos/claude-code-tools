@@ -1,41 +1,34 @@
 #!/usr/bin/env bash
-# Structural self-check of this skill. Run it after editing any of the skill's files:
-#   bash plugins/agentic-engineering/skills/iterative-optimization/check.sh
-# It checks structure, never wording:
-#   1. SKILL.md frontmatter: name equals the folder name; description has 1 to 1024 characters.
-#   2. Each *-prompt.md: every {{X}} below the first --- line is listed in the placeholder
-#      table above it, and every listed placeholder is used below it. An unlisted {{X}} is
-#      never filled, so it reaches the spawned subagent literally.
-#   3. Every "section N" in the skill's .md files has a "## N." heading in SKILL.md.
-#   4. Every reply literal SKILL.md acts on, a backticked `FIELD: value` or a bare status value
-#      such as `timeout-partial`, is a field and value of a role reply format: the last fenced
-#      block of each *-prompt.md, or a backticked one-line reply such as the researcher DONE line.
-# Prints one "FAIL <file>: <reason>" line per defect and exits 1, or prints OK and exits 0.
-# Each awk program strips CR first, because Windows checkouts may have CRLF line endings.
+# Structural self-check of this skill's Markdown: SKILL.md frontmatter, prompt placeholders,
+# section references and reply literals. Run it after editing any file here.
+# Prints one "FAIL <file>: <reason>" line per defect and exits 1, or OK and exits 0.
+# Every awk program strips CRs, for CRLF checkouts.
 set -u
 
-skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-skill_name=${skill_dir##*/}
+dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 check_frontmatter() {
-  awk -v folder="$skill_name" '
+  awk -v folder="${dir##*/}" '
+    function value(line) { sub(/^[a-z]+:[ \t]*/, "", line); sub(/[ \t]+$/, "", line); return line }
     { sub(/\r$/, "") }
     NR == 1 { if ($0 != "---") exit; next }
     $0 == "---" { closed = 1; exit }
-    /^name:/ { name = $0; sub(/^name:[ \t]*/, "", name); sub(/[ \t]+$/, "", name) }
-    /^description:/ { desc = $0; sub(/^description:[ \t]*/, "", desc); sub(/[ \t]+$/, "", desc) }
+    /^name:/ { name = value($0) }
+    /^description:/ { desc = value($0) }
     END {
       if (!closed) { print "FAIL SKILL.md: no frontmatter between two --- lines at the top"; exit 1 }
       bad = 0
       if (name != folder) { print "FAIL SKILL.md: frontmatter name is \"" name "\", but the folder is \"" folder "\""; bad = 1 }
       if (length(desc) < 1 || length(desc) > 1024) { print "FAIL SKILL.md: frontmatter description has " length(desc) " characters, not 1 to 1024"; bad = 1 }
       exit bad
-    }' "$skill_dir/SKILL.md"
+    }' "$dir/SKILL.md"
 }
 
+# In each *-prompt.md, the {{X}} below the first --- line and those listed in the placeholder
+# table above it must be the same.
 check_prompt_placeholders() {
   local file status=0
-  for file in "$skill_dir"/*-prompt.md; do
+  for file in "$dir"/*-prompt.md; do
     awk -v file="${file##*/}" '
       function collect(text, set) {
         while (match(text, /[{][{][A-Za-z0-9_]+[}][}]/)) {
@@ -83,9 +76,12 @@ check_section_references() {
         bad = 1
       }
       exit bad
-    }' "$skill_dir"/*.md
+    }' "$dir"/*.md
 }
 
+# Every reply literal in SKILL.md (a backticked `FIELD: value`, or a bare status such as
+# `timeout-partial`) must be defined by a role reply: the last fenced block of a *-prompt.md,
+# or a backticked one-line `FIELD: a | b` outside the blocks.
 check_reply_contract() {
   awk '
     function add_reply_line(line,   parts, n, i, field, value, alts, m, j, alt) {
@@ -111,7 +107,6 @@ check_reply_contract() {
       fence = !fence; next
     }
     file != "SKILL.md" && fence { block[++block_lines] = $0; next }
-    # A one-line reply, such as the researcher final answer, is a backticked "FIELD: a | b" outside the blocks.
     file != "SKILL.md" {
       text = $0
       while (match(text, /`[A-Z_]+: [^`]* [|] [^`]*`/)) {
@@ -121,7 +116,6 @@ check_reply_contract() {
       next
     }
     file == "SKILL.md" && !replies_read {
-      # The reply block of a prompt is its last fenced block.
       for (key in last_lines) for (i = 1; i <= last_lines[key]; i++) add_reply_line(last_block[key, i])
       replies_read = 1
     }
@@ -133,22 +127,21 @@ check_reply_contract() {
         if (match(literal, /^[A-Za-z_]+: /)) {
           field = literal; sub(/:.*/, "", field)
           value = literal; sub(/^[A-Za-z_]+: /, "", value)
-          # A reply literal has an upper-case field like the reply blocks, a known field, or a yes/no flag.
+          # A reply literal has an upper-case field, a known field, or a yes/no value.
           if (field !~ /^[A-Z][A-Z_]*$/ && !(field in fields) && value !~ /^(yes|no)$/) continue
           if (!((field, value) in values)) { print "FAIL SKILL.md: line " FNR ": " literal " — no role reply defines it"; bad = 1 }
         } else if (literal ~ /^[a-z]+(-[a-z]+)+$/ && !(literal in any_value)) {
-          # A bare status value such as "timeout-partial" is a hyphenated word; one that starts with a role
-          # name, such as "researcher-code-hygiene", is an agent name instead.
+          # A bare status is a hyphenated word; one that starts with a role name is an agent name.
           split(literal, words, "-")
           if (!(words[1] in roles)) { print "FAIL SKILL.md: line " FNR ": " literal " — no role reply defines it"; bad = 1 }
         }
       }
     }
-    END { exit bad }' "$skill_dir"/*-prompt.md "$skill_dir/SKILL.md"
+    END { exit bad }' "$dir"/*-prompt.md "$dir/SKILL.md"
 }
 
-if [ ! -f "$skill_dir/SKILL.md" ]; then
-  echo "FAIL SKILL.md: not found in $skill_dir"
+if [ ! -f "$dir/SKILL.md" ]; then
+  echo "FAIL SKILL.md: not found in $dir"
   exit 1
 fi
 

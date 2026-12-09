@@ -1,6 +1,6 @@
 # Fork provenance
 
-**This directory is the ChatGPT fork, not the original Claude Code skill.** It is maintained separately from the source in the same repository.
+This directory is the ChatGPT fork, not the original Claude Code skill. It is maintained separately from the source in the same repository.
 
 - Original author: prucsakos (Ákos Prucs).
 - Repository: [prucsakos/claude-code-tools](https://github.com/prucsakos/claude-code-tools).

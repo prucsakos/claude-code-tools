@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Check that every source a prompt's placeholder table names exists in SKILL.md.
-#
-# Usage: bash source-check.sh [skill_dir]   (default: the directory of this script)
+# Checks that every source a prompt's placeholder table names still exists in SKILL.md.
+# Usage: bash source-check.sh [skill_dir]
 # In each "| {{X}} | <source> |" row of the *-prompt.md files it resolves:
 #   Plan input NAME[, NAME]   a row of SKILL.md's "| Input | Default and notes |" table
 #   setup step N              a numbered item "N." under "## 1. Setup"
 #   section N, Name           a bold paragraph lead "**Name" under "## N."
-# Prints one line per reference that does not resolve and exits 1; else prints the
-# count checked and exits 0. Without it, renaming an input, a step or a paragraph
-# leaves prompt rows that point at nothing, and the orchestrator guesses the value.
+# Prints one line per unresolved reference and exits 1; else prints the count and exits 0.
+# Exit 2: no SKILL.md or no *-prompt.md.
 set -u
 
 dir=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}
@@ -18,7 +16,7 @@ prompts=("$dir"/*-prompt.md)
 [ -f "${prompts[0]}" ] || { echo "no *-prompt.md in $dir" >&2; exit 2; }
 
 awk -v skill="$skill" '
-# A CRLF checkout must pass too.
+# For CRLF checkouts.
 { sub(/\r$/, "") }
 
 FILENAME == skill {
@@ -33,7 +31,7 @@ FILENAME == skill {
   if (intable && $0 !~ /^\|[-: |]+$/) {
     split($0, cell, "|")
     names = cell[2]
-    # Drop the tags such as *per optimize target* and *advanced*.
+    # Drop tags such as *advanced*.
     gsub(/ *\*[^*]*\*/, "", names)
     gsub(/^ +|[ ,]+$/, "", names)
     n = split(names, name, ", ")

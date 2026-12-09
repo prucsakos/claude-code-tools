@@ -1,54 +1,22 @@
 # Pillars and targets
 
-The "Improves" text says what a pillar covers, and "Group" sets the order of the pillars. Each target's bold name is the name the plan's target table uses, and the text after it says what the target covers. The rows are examples, not a closed list: the user may define their own pillars and targets, of any of the three kinds below.
+Examples; the user may add others, including judged ones such as thesis wording. (build) marks build targets.
 
-Every target has a kind. An **optimize** target (the default) improves a metric, so it needs a proxy that a command can measure; a tool the repo lacks can run from a harness under `RUN_DIR/harness/`. A **build** target, marked *(build)*, adds something new and is accepted on acceptance criteria with evidence: new tests, and screenshots for UI. A **judged** target has no command metric and no tests, such as the wording of a thesis or web fact-finding; it is accepted on a rubric fixed before dispatch, and the orchestrator judges it from before/after evidence. If an optimize target has no measurable proxy, or a build target cannot show its evidence, drop it and give the reason in the plan.
+| Pillar | Targets | Gaming to reject |
+|---|---|---|
+| Performance | speed, memory, size, cost | caching across runs, skipped work |
+| UX | page load, task flow, CLI response | removed steps, hidden errors |
+| UI | token consistency, stability, redesign (build), new screens (build) | deleted elements, lint exclusions |
+| Features | your features (build), proposed features (build) | stubs, demo data, unreachable features |
+| Accessibility | axe violations | `aria-hidden`, empty alt text |
+| SEO | Lighthouse SEO, broken links | hidden text, cloaking |
+| i18n | hard-coded strings, missing keys | strings marked untranslatable |
+| Quality | failing tests, type errors, coverage | ignore comments, deleted tests |
+| DX | build, test, install, CI time | skipped steps, warm caches |
+| OX | start-up, image size, log noise | silenced logs |
+| Security | audit, Semgrep, secret findings | ignore lists |
+| Code hygiene | lint, dead code, duplication | rule disables |
+| Dependency health | unused, outdated, count | ignore lists, vendoring |
+| Documentation | docstrings, broken links | empty docstrings |
 
-| Group | Pillar | Improves | Targets | Gaming to reject |
-|---|---|---|---|---|
-| Product | Performance | Speed, memory, size and cost of running the code | **Speed**: wall time of a benchmark over two or more input sizes, p95 latency (not the mean), requests per second · **Memory**: peak memory · **Size**: bundle or binary size · **Cost**: API or compute cost per run | caching results across runs, skipping required work |
-| Product | UX | How fast and easily a user completes a task | **Page load**: Lighthouse performance score or LCP of key pages · **Task flow**: time or steps of a scripted user flow (e.g. Playwright) · **CLI response**: time to first output | removing steps or features the flow needs, hiding errors instead of fixing them |
-| Product | UI | Look, consistency and correctness of the interface | **Consistency**: hard-coded colors, font sizes and spacings outside the design tokens (stylelint count) · **Stability**: layout shift (CLS), visual-regression diff count · **Redesign** *(build)*: a better look and layout for existing screens · **New screens** *(build)*: new screens or components | deleting styles or elements, excluding files from the lint; designs outside the design system (tokens, components), screens that work at only one width or in only one theme |
-| Product | Features | New capabilities for the users of the product | **Your features** *(build)*: the features you list in the plan · **Proposed features** *(build)*: features the researcher proposes from the code, docs and open TODOs that make users' work much faster or easier | features that do not fit the product's purpose |
-| Reach | Accessibility | Use by people with disabilities and with assistive technology | **Violations**: axe or pa11y violation count on key pages; Lighthouse accessibility score | `aria-hidden` or removed elements to silence checks, empty alt text |
-| Reach | SEO | How easily search engines find, read and rank the site's pages | **On-page**: Lighthouse SEO score of key pages; pages without a title, meta description or canonical link · **Links**: broken internal links (linkinator, lychee) on a local preview | hidden keyword text, serving crawlers different content, meta text that does not match the page |
-| Reach | i18n | Readiness of the interface for translation and other locales | **Strings**: hard-coded user-facing strings (eslint-plugin-i18next or a similar lint); dates and numbers formatted without the locale · **Keys**: missing or unused translation keys (i18next-parser, i18n-unused) | marking strings as not translatable, per-line lint disables, keys with empty or copied translations |
-| Engineering | Quality | Correctness of the code | **Tests**: failing or flaky tests · **Types**: type-check error count · **Coverage**: line coverage under the test budget (Test budget, below); mutation score under the same budget | `ts-ignore` / `type: ignore` comments, deleted or assert-free tests, lowered thresholds, tests that run code without checking its result, files excluded from coverage, code moved into comments or prompt text, a new test that bundles unrelated cases only to fit the budget |
-| Engineering | DX | Developer experience: how fast and easily developers build, test and change the project | **Build time**: clean build time (MEASURE_CMD clears the build caches first) · **Test time**: test-suite time · **Install time**: install and first-run time from a fresh clone · **CI time**: CI pipeline time | skipped build or test steps, removed tests, caches kept between measured runs |
-| Engineering | OX | Operator experience: deploying, configuring, monitoring and debugging the project in production | **Start-up**: start-up time · **Image size**: container image size · **Log noise**: log lines or errors per smoke-test request · **Config checks**: config errors found at start-up instead of at run time | silenced logs, swallowed errors, removed checks |
-| Engineering | Security | Known weaknesses in the code and its dependencies | **Dependencies**: vulnerability count from `npm audit` / `pip-audit` / `cargo audit` · **Code**: Semgrep or CodeQL findings · **Secrets**: secret-scan findings | ignore lists, suppression comments, files excluded from the scan |
-| Code health | Code hygiene | Clean code without dead weight or clutter | **Lint**: lint warning count · **Dead code**: dead code and unused exports (knip, vulture) · **Duplication**: jscpd · **Complexity**: radon, eslint `complexity` | rule disables, `noqa` / `eslint-disable` comments, files excluded from the scan, functions split only to lower a per-function score |
-| Code health | Dependency health | A small, current and maintained dependency tree (known vulnerabilities belong to Security) | **Unused**: unused dependencies (knip, depcheck, deptry) · **Outdated**: outdated or deprecated packages (`npm outdated`, `pip list --outdated`) · **Footprint**: direct and transitive dependency count; install size | entries in the checker's ignore list, dependency code copied into the repo, removing a dependency the code still needs |
-| Code health | Documentation | Docs that exist and are correct | **Docstrings**: docstring coverage (interrogate, eslint-plugin-jsdoc); undocumented public functions · **Doc links**: broken links in the docs (lychee) · **README commands**: README commands that fail | empty or boilerplate docstrings, links removed instead of fixed |
-
-The gaming lists are per pillar. For every optimize target, add the gaming that its metric invites (for LCP: shrinking or removing the largest element).
-
-Build gaming applies to every build target. It covers stubs, placeholders or TODOs in place of the feature, hard-coded demo data, and tests that do not exercise the new behavior. It also covers a feature that no user can reach (no route, command or menu entry), edits to existing tests, and changes to existing behavior.
-
-Outdated-package counts and external link checks read the network, so a new release or a slow site can change the value during the run. Prefer an offline proxy when one fits: unused dependencies, dependency count, install size, internal links only.
-
-A pillar or target the user names under "Other" (for example Cost, Reliability, or "CSV export of reports") follows the same rules. Write its one-line definition, its kind, a measurable proxy (optimize) or acceptance criteria (build), and its gaming list yourself.
-
-**Test budget.** The number of tests is not a measure of quality: more tests do not make better code. So no metric or index value counts how many tests, test files or assertions exist, in either direction; failing or flaky tests are failures and may be counted. Test quality is Quality: Coverage, the highest coverage that a budget of 1 unit test per 100 code lines allows:
-- Code lines: the lines of the files the coverage tool measures, without blank lines, comments, test files and prompt text, from a counter such as cloc or tokei. Prompt text is prompt templates and prompt strings for an LLM; the plan names their paths or markers next to the target.
-- Tests: the unit tests as the test runner lists them; each parametrized case counts as one.
-- Budget = max(1, floor(code lines / 100)).
-- Value: the coverage alone, so a commit of another target that adds tests or removes code lines does not move it. MEASURE_CMD prints `code_lines=<n> budget=<n> tests=<n>` before the value, so the budget is visible on every measurement.
-- The budget limits the Coverage ideas: SKILL.md section 3 rejects one as over test budget when it adds tests beyond the budget.
-- A suite already above its budget at the repo look (300 tests on 2,600 code lines: budget 26) cannot raise its coverage within the budget, because existing tests stay as they are. The plan drops the Coverage target and gives its tests and budget as the reason.
-
-Count metrics (errors, violations, findings) usually give the same value on every run. The setup step detects this and measures them once per side. Count tools usually exit non-zero when they find something, which `measure.sh` reads as FAIL: the MEASURE_CMD row in SKILL.md section 1 says how to count them.
-
-**Pillar index.** A pillar index (the Index row in SKILL.md section 1) combines 2–4 component commands into one number. Each count names what opposes it, so cutting content cannot raise the index. Examples:
-- UI pillar: words and interactive elements on key screens from a scripted page snapshot, fewer is better, and load time. The CORRECT_CMD check that each screen keeps its required content opposes the counts.
-- Backend pillar: p95 latency, peak memory and threads. Latency opposes the other two: a cache or a larger pool lowers latency and raises memory or threads.
-- Agent pillar: bytes of instructions loaded per task and steps of a scripted dry run, fewer is better, opposed by passes on a small fixed task set.
-- Quality pillar: Coverage under the test budget, type-check errors and flaky tests. Never the number of tests (Test budget, above).
-
-## Examples of user-defined pillars
-
-These are examples of use cases, not built-in presets. The user names such a pillar under "Other", and it follows the rules above. The orchestration hierarchy is the same: researchers find weak passages or open questions, each experimenter rewrites one passage or chases one question in its own worktree, the orchestrator judges each idea from its evidence against the rubric, and the integrator migrates the accepted changes to MAIN. The project must still be a git repository, for example the thesis sources or the research notes in git.
-
-- **Thesis: Wording** *(judged)*. Rubric: the passage is clearer and shorter, keeps its meaning, and uses the field's terms the same way throughout. CORRECT_CMD protects the quotes, references and figures: they stay unchanged. Gaming: changed claims or results, removed citations, padding.
-- **Research: Discovery** *(judged)*. Rubric: each new finding answers an open question, cites a source the experimenter read, and does not repeat an existing finding. CORRECT_CMD protects the existing findings: every claim keeps its source. Gaming: invented or unread sources, dropped inconvenient findings, one finding split into many.
-- **Web fact-finding: Verified claims** *(judged)*, or optimize where a script can count the claims that have a source. Rubric: each checked claim links a source whose page states it, and false claims are marked or corrected. Metric (optimize): the number of claims with a verified source. CORRECT_CMD protects the claims: every claim keeps its source, and no claim is deleted or reworded to fit a source. Gaming: invented sources, sources that do not state the claim, deleted unsourced claims. Pages change, so the evidence quotes the source text.
+The number of tests that exist is never a quality measure; failing tests may be counted. Coverage means the highest coverage that a budget of 1 unit test per 100 code lines allows, so tests beyond the budget cannot raise it.

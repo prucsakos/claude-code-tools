@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Behavior self-test of index.sh: runs it on tiny specs whose commands echo fixed values,
-# and checks the contract in its header comment. Prints one "FAIL <case>: expected .. got .."
-# line per broken case and exits 1; prints "OK" and exits 0 otherwise. Takes about 2 s.
-#
-# Usage: bash index-check.sh [index.sh to test]   (default: the index.sh next to this file)
+# Self-test of index.sh. Usage: bash index-check.sh [index.sh to test]
+# Prints one "FAIL <case>: expected .. got .." line per broken case and exits 1, or OK and exits 0.
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -12,7 +9,6 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 failures=0
 
-# check <case> <expected> <actual>
 check() {
   if [ "$2" != "$3" ]; then
     echo "FAIL $1: expected $(printf %q "$2") got $(printf %q "$3")"
@@ -20,14 +16,13 @@ check() {
   fi
 }
 
-# spec <file> <line>...: writes one spec line per argument; "|" stands for a tab.
+# spec <file> <line>...: "|" stands for a tab.
 spec() {
   local file=$scratch/$1
   shift
   printf '%s\n' "$@" | tr '|' '\t' >"$file"
 }
 
-# last_line <spec file>: runs index.sh in the scratch dir and prints its last stdout line.
 last_line() {
   (cd "$scratch" && bash "$index" "$1") 2>/dev/null | tr -d '\r' | tail -n 1
 }
@@ -39,11 +34,11 @@ check base "index=100.0" "$(last_line base.tsv)"
 spec halved.tsv 'words|lower|1|0.5|120|echo 60' 'speed|higher|1|0.5|30|echo 30'
 check halved "index=141.4" "$(last_line halved.tsv)"
 
-# errors drops from 10 to 0: the floor 1 avoids a division by 0, and r = 10 is capped at 4.
+# errors drops from 10 to 0: floor 1 avoids dividing by 0, and r = 10 is capped at 4.
 spec capped.tsv 'errors|lower|1|0.5|10|echo 0' 'speed|higher|1|0.5|30|echo 30'
 check capped "index=200.0" "$(last_line capped.tsv)"
 
-# Each invalid spec exits 2 with one message line, before any command runs.
+# An invalid spec exits 2 before any command runs.
 spec heavy.tsv 'a|lower|1|0.6|10|touch ran; echo 10' 'b|lower|1|0.4|10|touch ran; echo 10'
 spec sum.tsv 'a|lower|1|0.5|10|touch ran; echo 10' 'b|lower|1|0.4|10|touch ran; echo 10'
 spec single.tsv 'a|lower|1|0.5|10|touch ran; echo 10'
@@ -61,7 +56,7 @@ spec failing.tsv 'a|lower|1|0.5|10|exit 1' 'b|lower|1|0.5|10|echo 10'
 code=$?
 check failing-command "exit 1, FAIL a" "exit $code, $(tr -d '\r' <"$scratch/err" | grep -o '^FAIL a')"
 
-# A retired component (weight 0) leaves the index alone within its limit, and exits 3 beyond it.
+# Weight 0 marks a retired component.
 spec retired-within.tsv 'a|lower|1|0.5|10|echo 10' 'b|lower|1|0.5|10|echo 10' 'old|lower|1|0|12|echo 12'
 spec retired-beyond.tsv 'a|lower|1|0.5|10|echo 10' 'b|lower|1|0.5|10|echo 10' 'old|lower|1|0|12|echo 15'
 within=$(last_line retired-within.tsv)
@@ -69,7 +64,7 @@ within=$(last_line retired-within.tsv)
 code=$?
 check retired-limit "index=100.0, exit 3, FAIL old" "$within, exit $code, $(tr -d '\r' <"$scratch/err" | grep -o '^FAIL old')"
 
-# Through measure.sh, the measured value is the index, not a component value.
+# Through measure.sh, the value is the index, not a component value.
 out=$(bash "$here/measure.sh" "$scratch" 1 30 stdout none "bash $(printf %q "$index") halved.tsv" | tr -d '\r')
 check measure "141.4" "$out"
 

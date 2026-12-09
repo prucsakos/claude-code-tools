@@ -2,27 +2,25 @@
 
 Fill every placeholder, keep only the section and report fields for the idea's kind, and send the text below `---` to a fresh experimenter. In sequential execution, perform the same role directly in a fresh isolated worktree.
 
-| Placeholder | Filled from |
-|---|---|
-| `{{ID}}` | Idea ID in STATE |
-| `{{TARGET}}`, `{{KIND}}` | Pillar: Target, and `optimize` or `build` |
-| `{{OTHER_TARGETS}}` | Other selected targets, or `none` |
-| `{{IDEA}}` | Technique and expected change from STATE |
-| `{{WT}}`, `{{BRANCH}}` | This idea's exclusive worktree and branch |
-| `{{BASE_SHA}}` | Exact base SHA recorded at dispatch |
-| `{{REPO}}` | Main checkout, which this role may not modify |
-| `{{T_TEST}}`, `{{T_ITER}}` | Per-run timeout and whole-iteration budget |
-| `{{DEADLINE}}` | Dispatch time + T_ITER, full ISO 8601 timestamp with timezone |
-| `{{METRIC}}` | Metric name, unit and direction |
-| `{{MEASURE_BASE}}` | Fully shell-quoted measure.py command for the unchanged worktree, or `none` with given locked baseline values |
-| `{{MEASURE_CANDIDATE}}` | Fully shell-quoted measure.py command for the candidate, using the same measurement configuration |
-| `{{BASE_VALUES}}` | Lock on: baseline label, SHA and raw Bk runs matching BASE_SHA; lock off: `none` |
-| `{{CORRECT_CMD}}` | Agreed direct correctness command |
-| `{{GAMING}}` | Pillar, metric-specific and applicable build gaming lists |
-| `{{ACCEPTANCE}}` | Criteria fixed before dispatch |
-| `{{SHOTS}}`, `{{BEFORE}}` | Candidate/base screenshot directories, or `none` |
-| `{{CAPTURE_COMMAND}}` | Fully quoted measure.py capture command, stdout mode and the shared lock, or `none` |
-| `{{ORCHESTRATOR}}` | Actual parent address and supported delivery method, or `return your final report` |
+- {{ID}}: idea ID in STATE.
+- {{TARGET}}, {{KIND}}: `Pillar: Target`, and `optimize` or `build`.
+- {{OTHER_TARGETS}}: other selected targets, or `none`.
+- {{IDEA}}: technique and expected change from STATE.
+- {{WT}}, {{BRANCH}}: this idea's exclusive worktree and branch.
+- {{BASE_SHA}}: exact base SHA recorded at dispatch.
+- {{REPO}}: main checkout, which this role may not modify.
+- {{T_TEST}}, {{T_ITER}}: per-run timeout and whole-iteration budget.
+- {{DEADLINE}}: dispatch time + T_ITER, full ISO 8601 timestamp with timezone.
+- {{METRIC}}: metric name, unit and direction.
+- {{MEASURE_BASE}}: fully shell-quoted measure.py command for the unchanged worktree, or `none` with given locked baseline values.
+- {{MEASURE_CANDIDATE}}: fully shell-quoted measure.py command for the candidate, using the same measurement configuration.
+- {{BASE_VALUES}}: with lock on, baseline label, SHA and raw Bk runs matching BASE_SHA; with lock off, `none`.
+- {{CORRECT_CMD}}: agreed direct correctness command.
+- {{GAMING}}: pillar, metric-specific and applicable build gaming lists.
+- {{ACCEPTANCE}}: criteria fixed before dispatch.
+- {{SHOTS}}, {{BEFORE}}: candidate/base screenshot directories, or `none`.
+- {{CAPTURE_COMMAND}}: fully quoted measure.py capture command, stdout mode and the shared lock, or `none`.
+- {{ORCHESTRATOR}}: actual parent address and supported delivery method, or `return your final report`.
 
 Prepare runner command arguments for the actual shell, including script paths, the measurement command string, `--shell` and a bounded `--lock-timeout`. Do not ask the experimenter to interpolate or re-escape command fragments.
 
@@ -46,7 +44,7 @@ Target: {{TARGET}} ({{KIND}}). Other selected targets: {{OTHER_TARGETS}}.
 ## Strict time budgets
 
 - One measurement run may take at most {{T_TEST}}. The supplied runner kills an overlong command tree and prints `TIMEOUT`. Report that result; do not retry the timed-out candidate.
-- Whole iteration, including the report: {{T_ITER}}. Deadline: **{{DEADLINE}}**. Check the actual host clock before each step.
+- Whole iteration, including the report: {{T_ITER}}. Deadline: {{DEADLINE}}. Check the actual host clock before each step.
 - Bound every command by the time remaining using real process timeout support. Use supported asynchronous process controls when needed; a yielded command is still running. Do not assume tool return/yield time is an execution timeout.
 - Measurement output is one number per successful run, or `TIMEOUT`, `LOCK_TIMEOUT`, `FAIL <code>` or `FAIL no-number`. Any failure is not a measured value. A lock wait must also fit the iteration deadline.
 - If the next step cannot finish before the deadline, report what you have. On `TIME UP`, stop editing, end the running command and return `STATUS: timeout-partial`.
@@ -73,11 +71,11 @@ Candidate command:
 {{MEASURE_CANDIDATE}}
 ```
 
-1. **Base:** supplied baseline: `{{BASE_VALUES}}`. If it is given, confirm its SHA matches `{{BASE_SHA}}`, use those values, and do not measure the base again. Otherwise run the base command before any edits, using the same run count as the candidate. Base and candidate must always use the same command, input, mode and locking policy; a supplied locked baseline may have a different run count from the candidate's budgeted R.
-2. **Implement** the smallest change that realizes the idea. Do not special-case measured input.
-3. **Correctness:** run `{{CORRECT_CMD}}` in `{{WT}}`. Fix a directly related failure only if it fits the deadline; otherwise report `CORRECTNESS: fail`.
-4. **Commit** as below.
-5. **Candidate:** run the supplied candidate command. Report every raw value and failure; do not select favorable runs.
+1. Base: supplied baseline: `{{BASE_VALUES}}`. If it is given, confirm its SHA matches `{{BASE_SHA}}`, use those values, and do not measure the base again. Otherwise run the base command before any edits, using the same run count as the candidate. Base and candidate must always use the same command, input, mode and locking policy; a supplied locked baseline may have a different run count from the candidate's budgeted R.
+2. Implement the smallest change that realizes the idea. Do not special-case measured input.
+3. Correctness: run `{{CORRECT_CMD}}` in `{{WT}}`. Fix a directly related failure only if it fits the deadline; otherwise report `CORRECTNESS: fail`.
+4. Commit as below.
+5. Candidate: run the supplied candidate command. Report every raw value and failure; do not select favorable runs.
 
 ## Kind: build
 
@@ -91,10 +89,10 @@ Candidate screenshots: `{{SHOTS}}`. Base screenshots: `{{BEFORE}}`.
 {{CAPTURE_COMMAND}}
 ```
 
-1. **Build** the smallest complete version meeting all criteria. Follow the existing architecture and design system. Add tests exercising the new behavior and make the feature reachable through the appropriate route, command or menu. Preserve existing behavior outside the agreed change.
-2. **Correctness:** run `{{CORRECT_CMD}}` and the new tests in `{{WT}}`. Report any failure you cannot fix within the deadline.
-3. **Commit** the implementation and new tests as below.
-4. **Screenshots:** if the capture command is not `none`, run it once. Inspect before and after screenshots and report each criterion against the tests and actual images. Capture failure leaves the UI acceptance unproven.
+1. Build the smallest complete version meeting all criteria. Follow the existing architecture and design system. Add tests exercising the new behavior and make the feature reachable through the appropriate route, command or menu. Preserve existing behavior outside the agreed change.
+2. Correctness: run `{{CORRECT_CMD}}` and the new tests in `{{WT}}`. Report any failure you cannot fix within the deadline.
+3. Commit the implementation and new tests as below.
+4. Screenshots: if the capture command is not `none`, run it once. Inspect before and after screenshots and report each criterion against the tests and actual images. Capture failure leaves the UI acceptance unproven.
 
 ## Commit
 

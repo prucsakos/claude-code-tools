@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
-# Runs every self-check of this skill: check.sh and each *-check.sh in this directory, found
-# by glob, so a new check runs here without an edit. checks.sh matches neither pattern, so it
-# never runs itself. Each check gets stdin from /dev/null and, where `timeout` exists, 300 s.
-# Prints "== <script>" before each check's own output, then one summary line:
-#   "OK (<n> checks)" and exit 0, or "FAIL: <names>" and exit 1.
-# install-check.sh compares the repo with the installed copy under $HOME, so its result depends
-# on the machine, not the repo: "not installed" (its exit 2) is reported as skipped and a
-# differing installed copy (its exit 1) as differs, appended to the summary; neither fails the run.
-#
-# Usage: bash plugins/agentic-engineering/skills/iterative-optimization/checks.sh
+# Runs every self-check here (check.sh and each *-check.sh) with stdin from /dev/null and,
+# where `timeout` exists, a 300 s limit. Prints "== <script>" before each, then
+# "OK (<n> checks)" and exits 0, or "FAIL: <names>" and exits 1. install-check.sh depends on
+# the machine, not the repo: its exit 2 (not installed) and exit 1 (copy differs) are appended
+# to the summary and never fail the run.
 set -u
 
-skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 if command -v timeout > /dev/null 2>&1; then
   run_check() { timeout 300 bash "$1" < /dev/null; }
@@ -22,7 +17,7 @@ fi
 passed=0
 failed=()
 install_note=""
-for script in "$skill_dir"/check.sh "$skill_dir"/*-check.sh; do
+for script in "$dir"/check.sh "$dir"/*-check.sh; do
   name=${script##*/}
   echo "== $name"
   run_check "$script"

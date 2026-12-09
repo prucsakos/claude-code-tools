@@ -148,21 +148,106 @@ Then use it inside Claude Code:
 
 ## Plugin: agentic-engineering
 
-Cross-tool plugin (**Antigravity CLI**, **Claude Code**, **Codex**) in [`plugins/agentic-engineering/`](plugins/agentic-engineering/) bundling shared always-on engineering guardrails ([`rules/AGENTS.md`](plugins/agentic-engineering/rules/AGENTS.md)) with two separate active skill sets:
+Cross-tool plugin (Antigravity CLI, Claude Code, Codex) in [`plugins/agentic-engineering/`](plugins/agentic-engineering/) bundling shared always-on engineering guardrails ([`rules/AGENTS.md`](plugins/agentic-engineering/rules/AGENTS.md)) with two separate active skill sets:
 
-1. **Staged Delivery (`sd-00-orchestrate` .. `sd-06-verify-on-main`)** — single-task engineering delivery & verification loop (`Fix` vs. `Feature`, `T1–T4`):
-   - `sd-00-orchestrate` — end-to-end staged-subagent coordinator (`01` → `02` → Build → `04` → `05` → `06` + calibration run report)
-   - `sd-01-pre-flight` — read-only Fix/Feature Pre-Flight Gate + Explicit Non-Goals
-   - `sd-02-measure-and-prune` — real before-benchmark + dead-code pruning audit
-   - `sd-03-vertical-slice` — opt-in only Day-0 stacked vertical PR plan
-   - `sd-04-formal-verify` — TLA+/TLC or Lean 4 invariant proof + 1:1 runtime test mapping
-   - `sd-05-adversarial-review` — isolated worktree merged with `origin/main`: parallel Scoped Hunters → Independent Skeptic → Mandatory Runnable Reproducer
-   - `sd-06-verify-on-main` — merge live `origin/main`, run local CI lanes, diff hygiene audit, ≤1,500-char behavioral PR summary (never merges)
+1. Staged Delivery (`sd-00-orchestrate` .. `sd-06-verify-on-main`), a single-task engineering delivery & verification loop (`Fix` vs. `Feature`, `T1–T4`):
+   - `sd-00-orchestrate`: end-to-end staged coordinator (`01` → `02` → Build → `04` → `05` → `06`, each stage when the change needs it, + run report)
+   - `sd-01-pre-flight`: read-only Fix/Feature Pre-Flight Gate + Explicit Non-Goals
+   - `sd-02-measure-and-prune`: real before-benchmark + dead-code pruning audit
+   - `sd-03-vertical-slice`: opt-in only Day-0 stacked vertical PR plan
+   - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant proof + 1:1 runtime test mapping
+   - `sd-05-adversarial-review`: isolated worktree merged with the base branch: parallel Scoped Hunters → Independent Skeptic → Runnable Reproducer
+   - `sd-06-verify-on-main`: merge the live base branch, run local CI lanes, diff hygiene audit, short behavioral PR summary
 
-2. **`iterative-optimization`** — continuous, parallel multi-pillar improvement engine (formerly standalone `skills/my-iterative-optimization/`):
+2. `iterative-optimization`, a continuous, parallel multi-pillar improvement engine (formerly standalone `skills/my-iterative-optimization/`):
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
    - Supports `optimize` (measurable metrics & composite pillar indices), `build` (features/UI with tests & screenshots), and `judged` (rubric-graded non-code repos such as theses, research, or fact-checking) across four pillar groups (Product, Reach, Engineering, Code health) or user-defined pillars.
-   - Cross-tool across Antigravity CLI, Claude Code, and Codex, with sequential fallback when delegation is unavailable; requires a writable git repo and Bash (Git Bash on Windows).
+   - Works across Antigravity CLI, Claude Code and Codex, falling back to sequential work when delegation is unavailable; requires a writable git repo and Bash (Git Bash on Windows).
+   - Model tiers: researchers run on the host's most capable model at high reasoning effort; metric designers, experimenters and the integrator run on a faster, cheaper one. The names per host (Claude Code, Codex, Antigravity) are in [`SKILL.md`](plugins/agentic-engineering/skills/iterative-optimization/SKILL.md).
+
+Staged Delivery agents (UML class diagram: a box is one role with its responsibilities, a filled diamond means "spawns and directs", a dashed arrow is what a role's output feeds; the Coordinator passes every result on):
+
+```mermaid
+classDiagram
+    direction TB
+    class User {
+        confirms the Pre-Flight summary
+        asks for vertical slicing, or not
+        reviews and merges the PR
+    }
+    class Coordinator {
+        <<main agent, sd-00-orchestrate>>
+        classifies the task as T1-T4 Fix or Feature
+        runs the stages the change needs
+        spawns subagents where an independent view matters
+        enforces the gate between stages
+        writes the run report
+    }
+    class Scout {
+        <<sd-01-pre-flight, read-only>>
+        Pre-Flight Gate and Non-Goals
+        flags a blocker before any code
+    }
+    class BenchmarkAndPrune {
+        <<sd-02-measure-and-prune>>
+        real before-measurement, or N/A
+        delete and reuse list
+    }
+    class Architect {
+        <<sd-03-vertical-slice, opt-in, read-only>>
+        Day-0 stack of vertical PR slices
+    }
+    class Builder {
+        <<Build stage>>
+        the only writer of production code
+        negative behavioral tests
+        opens the draft PR
+        fixes confirmed reproducers
+    }
+    class FormalSpec {
+        <<sd-04-formal-verify>>
+        TLA+ or Lean 4 proof, or 3-line invariant check
+        maps invariants to runtime tests
+    }
+    class Hunter {
+        <<sd-05-adversarial-review, read-only>>
+        one narrow lens each
+        candidate P1 and P2 claims
+    }
+    class Skeptic {
+        <<sd-05-adversarial-review>>
+        tries to disprove every claim
+    }
+    class Reproducer {
+        <<sd-05-adversarial-review>>
+        runnable reproducer per surviving claim
+    }
+    class Verifier {
+        <<sd-06-verify-on-main>>
+        merges the base branch into the branch
+        local CI lanes and diff hygiene audit
+        short PR summary
+    }
+    User "1" --> "1" Coordinator : task, confirmations
+    Coordinator --> User : classification, PR for review, run report
+    Coordinator "1" *-- "0..1" Scout : stage 1
+    Coordinator "1" *-- "0..1" BenchmarkAndPrune : stage 2
+    Coordinator "1" *-- "0..1" Architect : stage 2b
+    Coordinator "1" *-- "1" Builder : stage 3
+    Coordinator "1" *-- "0..1" FormalSpec : stage 4
+    Coordinator "1" *-- "0..*" Hunter : stage 5
+    Coordinator "1" *-- "0..1" Skeptic : stage 5
+    Coordinator "1" *-- "0..*" Reproducer : stage 5
+    Coordinator "1" *-- "1" Verifier : stage 6
+    Scout ..> Builder : gate and Non-Goals
+    BenchmarkAndPrune ..> Builder : baseline, delete list
+    FormalSpec ..> Builder : counterexample
+    Hunter ..> Skeptic : claims
+    Skeptic ..> Reproducer : surviving claims
+    Reproducer ..> Builder : confirmed reproducers
+```
+
+`iterative-optimization` agents:
 
 ```mermaid
 flowchart TD
@@ -192,13 +277,13 @@ flowchart TD
 
 **Install**
 
-- **Claude Code:** `claude plugin marketplace add prucsakos/claude-code-tools` then `claude plugin install agentic-engineering@prucsakos-tools` (invoke `/agentic-engineering:sd-00-orchestrate`, `/agentic-engineering:sd-05-adversarial-review`, `/agentic-engineering:iterative-optimization`).
-- **Antigravity CLI:** copy or link `plugins/agentic-engineering/` to `~/.gemini/config/plugins/agentic-engineering` (or `.agents/plugins/agentic-engineering`).
-- **Codex:** register `plugins/agentic-engineering/` (uses `.codex-plugin/plugin.json` with `"skills": "./skills/"`).
+- Claude Code: `claude plugin marketplace add prucsakos/claude-code-tools` then `claude plugin install agentic-engineering@prucsakos-tools` (invoke `/agentic-engineering:sd-00-orchestrate`, `/agentic-engineering:sd-05-adversarial-review`, `/agentic-engineering:iterative-optimization`).
+- Antigravity CLI: copy or link `plugins/agentic-engineering/` to `~/.gemini/config/plugins/agentic-engineering` (or `.agents/plugins/agentic-engineering`).
+- Codex: register `plugins/agentic-engineering/` (uses `.codex-plugin/plugin.json` with `"skills": "./skills/"`).
 
 **`iterative-optimization` mid-run controls, footprint, and self-checks**
 
-- Mid-run commands: `status`, `set <value> <new>`, `idea <Target>: <text>`, `pause`, `resume`, `stop`, `stop now`, and `End` (`18:00` or `3h`).
+- Mid-run commands: `status`, `set <value> <new>`, `idea <Target>: <text>`, `pause`, `resume`, `stop` and `stop now`.
 - Commit trailers: `Optimize-Run: <YYYYMMDD-HHMM>` and `Target: <Pillar>: <Target>`.
 - Leftover audit (read-only): `bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>`.
 - Full self-check suite (9 checks: `check.sh`, `source-check.sh`, `format-check.sh`, `measure-check.sh`, `index-check.sh`, `footprint-check.sh`, `seed-check.sh`, `install-check.sh`):

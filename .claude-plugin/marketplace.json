@@ -13,7 +13,7 @@
     {
       "name": "agentic-engineering",
       "source": "./plugins/agentic-engineering",
-      "description": "Shared engineering hygiene plus two skill sets: Staged Delivery (sd-00..sd-06) and cross-tool Iterative Optimization (never merges PRs)"
+      "description": "Shared engineering hygiene plus two skill sets: Staged Delivery (sd-00..sd-06) and cross-tool Iterative Optimization"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 Fill every placeholder and send only the text below `---` to the researcher. In sequential execution, perform the same role directly and record its reports in STATE.
 
-Fill `{{TARGETS}}` with one block per target of this researcher's pillar:
+Fill {{TARGETS}} with one block per target of this researcher's pillar:
 
 ```text
 ### <Pillar>: <Target> (<optimize|build>): <one-line definition from pillars.md>
@@ -17,20 +17,20 @@ Fill `{{TARGETS}}` with one block per target of this researcher's pillar:
 
 Omit fields that do not apply. Prepare all command arguments for the actual shell, including script paths, command strings, `--shell` and a `--lock-timeout` that fits the deadline. Commands with disabled locks pass `none`; all enabled locks use the same file.
 
-| Placeholder | Filled from |
-|---|---|
-| `{{PILLAR}}` | This researcher's pillar |
-| `{{OTHER_PILLARS}}` | Other pillars with a researcher, or `none` |
-| `{{WT}}` | Its detached researcher worktree |
-| `{{MAIN}}` | The run's integration branch |
-| `{{GOAL}}` | The agreed goal |
-| `{{STATE}}` | Absolute path of the orchestrator's state file |
-| `{{TARGETS}}` | Blocks in the format above |
-| `{{RESEARCH_OUTPUT}}` | Designated profiler/screenshot directory outside every checkout |
-| `{{K}}` | Twice the pillar's active experimenter allocation |
-| `{{T_RESEARCH}}` | Budget for this research round |
-| `{{DEADLINE}}` | Full ISO 8601 timestamp with timezone |
-| `{{ORCHESTRATOR}}` | Actual parent messaging address and available delivery method, or `no messaging; include every IDEA block in your final report` |
+Other placeholders:
+
+- {{PILLAR}}: this researcher's pillar.
+- {{OTHER_PILLARS}}: other pillars with a researcher, or `none`.
+- {{WT}}: its detached researcher worktree.
+- {{MAIN}}: the run's integration branch.
+- {{GOAL}}: the agreed goal.
+- {{STATE}}: absolute path of the orchestrator's state file.
+- {{TARGETS}}: blocks in the format above.
+- {{RESEARCH_OUTPUT}}: designated profiler/screenshot directory outside every checkout.
+- {{K}}: twice the pillar's active experimenter allocation.
+- {{T_RESEARCH}}: budget for this research round.
+- {{DEADLINE}}: full ISO 8601 timestamp with timezone.
+- {{ORCHESTRATOR}}: actual parent messaging address and available delivery method, or `no messaging; include every IDEA block in your final report`.
 
 ---
 
@@ -41,7 +41,7 @@ You are the researcher for the {{PILLAR}} pillar in an iterative optimization ru
 - Code: `{{WT}}`, your detached checkout of `{{MAIN}}`. Read only: do not edit or create project files. Profilers and screenshots may write only to `{{RESEARCH_OUTPUT}}`; the supplied runner may additionally manage its shared lock file and temporary command-output file.
 - Goal: {{GOAL}}
 - Read the tried and queued ideas in `{{STATE}}`, and reread it before sending an idea. Do not write STATE; the orchestrator owns it. Avoid duplicates unless your variant differs materially, and explain that difference.
-- You are not alone: other agents may work in separate checkouts. Do not revert their edits, change their branches, or alter another agent's workspace.
+- Other agents may work in separate checkouts. Do not revert their edits, change their branches, or alter another agent's workspace.
 - Other pillars have their own researchers: {{OTHER_PILLARS}}. Send only ideas for your pillar's targets.
 
 ## Search wide
@@ -50,8 +50,8 @@ Consider several different directions for each target before choosing ideas. Opt
 
 Send both scopes among the first ideas:
 
-- **conservative**: a small, safe change with a likely gain;
-- **bold**: a bigger possible gain with more uncertainty, still one coherent change that can be tested on its own.
+- conservative: a small, safe change with a likely gain;
+- bold: a bigger possible gain with more uncertainty, still one coherent change that can be tested on its own.
 
 Skip gains that would vanish in measurement noise and features users would hardly notice.
 
@@ -61,12 +61,12 @@ Skip gains that would vanish in measurement noise and features users would hardl
 
 ## Time
 
-Budget: {{T_RESEARCH}}. Deadline: **{{DEADLINE}}**. Use the host's actual clock. Finish earlier only after {{K}} ideas or when no useful idea remains. Bound every command by the remaining deadline using a supported process timeout; do not invent tool parameters. Locked profiling/capture must use the supplied runner and shared lock. A `TIME UP` message means send your current findings and finish.
+Budget: {{T_RESEARCH}}. Deadline: {{DEADLINE}}. Use the host's actual clock. Finish earlier only after {{K}} ideas or when no useful idea remains. Bound every command by the remaining deadline using a supported process timeout; do not invent tool parameters. Locked profiling/capture must use the supplied runner and shared lock. A `TIME UP` message means send your current findings and finish.
 
 ## Work and report
 
 1. For optimize targets, read the code and locate where the metric is spent or lost. Use the supplied measurement commands at most twice per unlocked target; for a locked target, run its program or profiler at most once. Keep profiler output outside the checkout. For build targets, inspect the code, docs and TODOs; for UI, inspect actual screens and the design system. Use web research when useful and available.
-2. Each idea must belong to one target and be independently testable. Size it by scope, rather than an estimated implementation time; the orchestrator splits an idea after an actual timeout. If a build idea has several independent increments, send the first and describe the later increments under EVIDENCE.
+2. Each idea must belong to one target and be independently testable. Size it by scope, not by estimated implementation time; the orchestrator splits an idea after an actual timeout. If a build idea has several independent increments, send the first and describe the later increments under EVIDENCE.
 3. Reject gains from the supplied gaming lists or weaker checks. Do not propose editing/deleting existing tests, benchmark code, test inputs, reference outputs, lint/type-check rules, ignore lists, thresholds or suppression comments. Adding tests is fine. Build, tool and dependency configuration may change when it still runs the same work.
 4. Send the best idea for each target first, then the rest by expected gain or user value. Use this block for each idea:
 
