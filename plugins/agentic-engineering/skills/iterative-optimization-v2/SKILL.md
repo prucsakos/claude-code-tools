@@ -24,6 +24,7 @@ Spend the given time on each cycle. Build explicit reminder signals that remind 
 ## Tiered orchestration
 
 To save cost and time, delegate implementation and similar cheap tasks to the fast-tier model or models.
+Decide effort level of subagents.
 
 | Host | Capable tier | Fast tier |
 |---|---|---|
@@ -34,7 +35,3 @@ To save cost and time, delegate implementation and similar cheap tasks to the fa
 ## Pull request
 
 Create the pull request for the run, and update it every cycle.
-
-## Everything else
-
-Everything else is your decision, including the effort level.
