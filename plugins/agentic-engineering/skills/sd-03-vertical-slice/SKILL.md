@@ -27,4 +27,4 @@ Produce a Day-0 vertical stack plan in a read-only Architect subagent when you c
    - Standalone verification command (must pass CI independently)
    - Explicit Non-Goals deferred to later slices
 
-Present the stack table for user approval before creating branches. Never merge any slice; merging is strictly a user-only action.
+Present the stack table for user approval before creating branches.

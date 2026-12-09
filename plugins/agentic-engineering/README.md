@@ -3,7 +3,6 @@
 Cross-tool plugin (Antigravity CLI, Claude Code, Codex) bundling shared passive engineering guardrails with two separate active skill sets:
 
 1. Passive Layer (`rules/AGENTS.md`), always active:
-   - Never merge (strictly user-only action).
    - Vertical slicing strictly opt-in (only when you explicitly ask).
    - Root-cause only (no band-aid retries or sleeps), zero linter/type/test suppressions, prune dead code, behavioral tests, local CI lanes, and a router between the two skill sets.
 2. Skill Set 1 · Staged Delivery (`sd-00-orchestrate` → `sd-06-verify-on-main`), a single-task engineering delivery & verification loop, callable standalone or automatically driven by `sd-00-orchestrate` via role-scoped subagents:
@@ -13,7 +12,7 @@ Cross-tool plugin (Antigravity CLI, Claude Code, Codex) bundling shared passive 
    - `sd-03-vertical-slice`: Opt-in only Day-0 stacked vertical PR plan
    - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant proof + 1:1 runtime mapping
    - `sd-05-adversarial-review`: Isolated worktree `Hunter → Skeptic → Mandatory Reproducer`
-   - `sd-06-verify-on-main`: Merge the live base branch, local lanes, hygiene audit, short PR summary (never merges)
+   - `sd-06-verify-on-main`: Merge the live base branch, local lanes, hygiene audit, short PR summary
 3. Skill Set 2 · `iterative-optimization`, a continuous, parallel multi-pillar improvement engine:
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
    - Supports three target kinds (`optimize` metrics & composite indices, `build` features/UI with tests & screenshots, and `judged` rubric work such as theses/research/fact-checks), three run profiles (`low`/`medium`/`high`) that set the number of parallel experimenters and the research time, `auto` vs. `review` batch modes, mid-run steering (`status`, `set`, `idea`, `pause`, `resume`, `stop`, `stop now`), automatic regression reverts, and PR patch notes.
@@ -44,7 +43,6 @@ classDiagram
         spawns subagents where an independent view matters
         enforces the gate between stages
         writes the run report
-        never merges
     }
     class Scout {
         <<sd-01-pre-flight, read-only>>

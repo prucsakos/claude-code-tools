@@ -5,7 +5,6 @@ These passive principles apply on every coding task automatically. Heavy multi-s
 2. Iterative Optimization (`iterative-optimization`): continuous parallel search, benchmarking and multi-pillar improvement.
 
 ## Hard Human Boundaries (Never Violate)
-- NEVER merge pull requests. Never run `gh pr merge`, never enable auto-merge, and never enforce merge policies. Merging into `main` / `BASE` is strictly a user-only action.
 - Vertical slicing is strictly opt-in. Never split work into stacked PRs or propose PR stacks unless the user explicitly asks to slice vertically (or invokes `sd-03-vertical-slice`).
 
 ## Passive Engineering Hygiene (Always Active)
@@ -42,7 +41,7 @@ Call `sd-00-orchestrate` to run the staged pipeline (it runs the stages the chan
 - `sd-03-vertical-slice`: User-invoked ONLY. Day-0 vertical PR stack planner
 - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant specification & proof
 - `sd-05-adversarial-review`: Isolated worktree `Hunter → Skeptic → Mandatory Reproducer`
-- `sd-06-verify-on-main`: Merge the live base branch, run local lanes, hygiene audit, short PR summary (never merges)
+- `sd-06-verify-on-main`: Merge the live base branch, run local lanes, hygiene audit, short PR summary
 
 ## Skill Set 2 — Iterative Optimization (`iterative-optimization`)
 Call `iterative-optimization` for continuous, parallel, budget-controlled improvement across measurable metrics (`optimize`), incremental features/UI (`build`) or rubric-graded work (`judged`). It uses per-pillar metric designers and researchers, parallel isolated experimenters, and a single batch integrator on a dedicated run branch (`optimize/<stamp>`).

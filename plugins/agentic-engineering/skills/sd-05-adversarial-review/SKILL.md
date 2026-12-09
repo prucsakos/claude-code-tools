@@ -13,7 +13,6 @@ description: >-
 This review separates hypothesis generation from falsification and requires executable proof, so that false positives drop while real P1/P2 bugs surface before merge.
 
 ## Hard rules
-- NEVER merge the PR or branch.
 - Always review the branch merged with the current base branch inside an isolated git worktree. Never review a stale diff in isolation.
 - Zero speculative findings in the final report: if a claim cannot be reproduced by running code/tests on the merged worktree, drop it.
 

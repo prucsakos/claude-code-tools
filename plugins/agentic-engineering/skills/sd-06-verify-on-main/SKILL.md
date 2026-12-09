@@ -6,14 +6,12 @@ description: >-
   (usually origin/main), runs local CI lanes and targeted behavioral tests,
   audits the diff for stray suppressions or band-aids, and drafts a short
   plain-English behavioral
-  PR summary. NEVER merges the PR (user-only action).
+  PR summary.
 ---
 
-# 06 · Verify on Main & Handoff (Never Merge)
+# 06 · Verify on Main & Handoff
 
 This is the final verification and communication pass before handing a PR to a human reviewer or marking it ready.
-
-NEVER merge the PR. Never run `gh pr merge` or enable auto-merge. Merging is strictly a user-only action.
 
 Run these 5 checks in order in a fresh Verifier subagent when you can spawn one; if you are that subagent, or cannot spawn one, run them yourself.
 
@@ -49,6 +47,6 @@ Keep the top `## Summary` short enough to scan in about 30 seconds; long file li
 </details>
 ```
 
-## 5. Clean handoff (stop before merge)
+## 5. Clean handoff
 - Update the draft PR description, or print the summary if no PR is open yet.
-- Ask the user whether to mark ready (`gh pr ready`) if still draft—or leave ready for human review. Stop here. Never merge.
+- Ask the user whether to mark ready (`gh pr ready`) if still draft—or leave ready for human review. Stop here.

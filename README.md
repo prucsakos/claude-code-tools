@@ -157,7 +157,7 @@ Cross-tool plugin (Antigravity CLI, Claude Code, Codex) in [`plugins/agentic-eng
    - `sd-03-vertical-slice`: opt-in only Day-0 stacked vertical PR plan
    - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant proof + 1:1 runtime test mapping
    - `sd-05-adversarial-review`: isolated worktree merged with the base branch: parallel Scoped Hunters → Independent Skeptic → Runnable Reproducer
-   - `sd-06-verify-on-main`: merge the live base branch, run local CI lanes, diff hygiene audit, short behavioral PR summary (never merges)
+   - `sd-06-verify-on-main`: merge the live base branch, run local CI lanes, diff hygiene audit, short behavioral PR summary
 
 2. `iterative-optimization`, a continuous, parallel multi-pillar improvement engine (formerly standalone `skills/my-iterative-optimization/`):
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
@@ -181,7 +181,6 @@ classDiagram
         spawns subagents where an independent view matters
         enforces the gate between stages
         writes the run report
-        never merges
     }
     class Scout {
         <<sd-01-pre-flight, read-only>>

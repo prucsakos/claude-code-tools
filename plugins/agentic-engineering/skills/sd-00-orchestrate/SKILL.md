@@ -7,7 +7,6 @@ description: >-
   sd-04-formal-verify -> sd-05-adversarial-review -> sd-06-verify-on-main), with
   subagents where an independent view matters.
   Vertical slicing (sd-03-vertical-slice) runs only if the user explicitly asks.
-  NEVER merges PRs.
 ---
 
 # 00 · Orchestrate — Staged Delivery Loop
@@ -15,11 +14,10 @@ description: >-
 You are the Coordinator of the Staged Delivery workflow. Classify the task, run the stages it needs, enforce the gates between them, and hand back a verified PR or branch ready for human review and merge.
 
 ## Non-Negotiable Rules
-1. NEVER merge. Do not run `gh pr merge`, do not enable auto-merge, and do not discuss or enforce merge policies. Merging is strictly a user-only action.
-2. Vertical slicing is opt-in only. Never invoke `sd-03-vertical-slice` or split work into stacked PRs unless the user explicitly asks to slice vertically.
-3. Run the stages the change needs. Classify every task as `T1–T4 Fix` or `T1–T4 Feature` first; the tier sets depth, diff budget and review focus. Run a stage when its question is still open for this change, and skip it with a one-line reason when it is already answered. Each stage skill says when it applies (`sd-02`'s `N/A` line, `sd-04`'s Step 1 triage); make those short applicability checks yourself before you spawn anything for the stage.
-4. Use a fresh subagent where an independent view or a clean context pays: the Builder, and every reviewer of the Builder's work (Formal-Spec when a spec applies, Hunters, Skeptic, Reproducer, Verifier), so that the author's assumptions cannot leak into the review. Do a short read-only pass yourself when it is small, such as the Pre-Flight reconnaissance of a narrow change. Use your runtime's subagent tool (for example `invoke_subagent`, `Agent` or parallel workers). If the current runtime has no subagent tool, execute each stage as an explicit separated pass with fresh file reads.
-5. Passive hygiene applies everywhere: root-cause only (no band-aid retries or sleeps; a retry that is part of the design is fine), zero linter/type/test suppressions, prune dead code, negative behavioral tests, `--draft` PRs, local CI lanes, short behavioral PR summary.
+1. Vertical slicing is opt-in only. Never invoke `sd-03-vertical-slice` or split work into stacked PRs unless the user explicitly asks to slice vertically.
+2. Run the stages the change needs. Classify every task as `T1–T4 Fix` or `T1–T4 Feature` first; the tier sets depth, diff budget and review focus. Run a stage when its question is still open for this change, and skip it with a one-line reason when it is already answered. Each stage skill says when it applies (`sd-02`'s `N/A` line, `sd-04`'s Step 1 triage); make those short applicability checks yourself before you spawn anything for the stage.
+3. Use a fresh subagent where an independent view or a clean context pays: the Builder, and every reviewer of the Builder's work (Formal-Spec when a spec applies, Hunters, Skeptic, Reproducer, Verifier), so that the author's assumptions cannot leak into the review. Do a short read-only pass yourself when it is small, such as the Pre-Flight reconnaissance of a narrow change. Use your runtime's subagent tool (for example `invoke_subagent`, `Agent` or parallel workers). If the current runtime has no subagent tool, execute each stage as an explicit separated pass with fresh file reads.
+4. Passive hygiene applies everywhere: root-cause only (no band-aid retries or sleeps; a retry that is part of the design is fine), zero linter/type/test suppressions, prune dead code, negative behavioral tests, `--draft` PRs, local CI lanes, short behavioral PR summary.
 
 ## Step 0: Classify Task (Fix vs. Feature × Tier 1–4)
 
@@ -55,7 +53,7 @@ State one line at the top before launching Stage 1:
   - Approved Pre-Flight Gate + Explicit Non-Goals
   - Deletable code paths from Stage 2 (+ before-benchmark baseline if any)
   - Tier & Fix/Feature classification
-  - Hard constraints: root-cause only (no band-aid retries or sleeps; a retry that is part of the design is fine), zero suppressions (`noqa`/`type: ignore`/`eslint-disable`/`nolint`), negative behavioral tests covering denied/legacy/error paths, run local CI lanes (`scripts/ci/lane.py` if present), open/update PR as `--draft` only, NEVER merge.
+  - Hard constraints: root-cause only (no band-aid retries or sleeps; a retry that is part of the design is fine), zero suppressions (`noqa`/`type: ignore`/`eslint-disable`/`nolint`), negative behavioral tests covering denied/legacy/error paths, run local CI lanes (`scripts/ci/lane.py` if present), open/update PR as `--draft` only.
 - The Builder returns: changed files, tests added & run, local lane status, and draft PR URL (if pushed).
 
 ### Stage 4: Formal Verification (`sd-04-formal-verify`)
@@ -75,7 +73,7 @@ State one line at the top before launching Stage 1:
 - Stage 7 (Coordinator, Mandatory Run Report & Calibration Log): Before handing off, write a structured Orchestration Run Report detailing what actually happened in every stage and how each of the 6 thinking models contributed (see format below).
   - Persist the report without polluting `git status` or the PR diff: write it to the session artifact directory if available (for example `sd-run-report-<slug>.md`), OR to `<git-dir>/sd-reports/<YYYYMMDD-HHMM>-<slug>.md` (create the directory if needed). Never `git add` the report unless the user explicitly asks.
   - Surface the concise summary + file link in your final response.
-- Hard stop: Hand off to the user for review & merge. Never merge.
+- Hand off to the user for review & merge.
 
 ## Mandatory Orchestration Run Report Format
 
@@ -86,7 +84,7 @@ Include this exact structure in the saved report (and present a concise version 
 
 - **Date:** <YYYY-MM-DD HH:MM>
 - **Classification:** `T<1|2|3|4> <Fix|Feature>` (user override: none / <override>)
-- **Branch / PR:** `<branch>` / `<PR URL or local only>` (left unmerged — user-only action)
+- **Branch / PR:** `<branch>` / `<PR URL or local only>`
 - **Diff Footprint:** `+<add> / -<del>` across `<N>` files (`<test LOC>` test, `<deleted dead LOC>` pruned)
 
 ## 1. Stage-by-Stage Execution Log (What Actually Happened)
