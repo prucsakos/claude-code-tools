@@ -5,18 +5,18 @@ Cross-tool plugin (Antigravity CLI, Claude Code, Codex) bundling shared passive 
 1. Passive Layer (`rules/AGENTS.md`), always active:
    - Never merge (strictly user-only action).
    - Vertical slicing strictly opt-in (only when you explicitly ask).
-   - Root-cause only (no production retries/sleeps), zero linter/type/test suppressions, prune dead code, behavioral tests, local CI lanes, and a router between the two skill sets.
-2. Skill Set 1 · Staged Delivery (`sd-00-orchestrate` → `sd-06-verify-on-main`), a single-task engineering delivery & verification loop, callable standalone or automatically driven by `sd-00-orchestrate` via fresh role-scoped subagents:
-   - `sd-00-orchestrate`: End-to-end staged-subagent runner (runs all stages across `T1–T4` in calibration mode; `sd-03-vertical-slice` stays opt-in only)
+   - Root-cause only (no band-aid retries or sleeps), zero linter/type/test suppressions, prune dead code, behavioral tests, local CI lanes, and a router between the two skill sets.
+2. Skill Set 1 · Staged Delivery (`sd-00-orchestrate` → `sd-06-verify-on-main`), a single-task engineering delivery & verification loop, callable standalone or automatically driven by `sd-00-orchestrate` via role-scoped subagents:
+   - `sd-00-orchestrate`: End-to-end staged runner (classifies the task as `T1–T4`, runs the stages the change needs and skips the rest with a reason; `sd-03-vertical-slice` stays opt-in only)
    - `sd-01-pre-flight`: Fix vs. Feature Pre-Flight Gate + Explicit Non-Goals
    - `sd-02-measure-and-prune`: Real before-benchmark + dead-code pruning audit
    - `sd-03-vertical-slice`: Opt-in only Day-0 stacked vertical PR plan
    - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant proof + 1:1 runtime mapping
    - `sd-05-adversarial-review`: Isolated worktree `Hunter → Skeptic → Mandatory Reproducer`
-   - `sd-06-verify-on-main`: Merge live `origin/main`, local lanes, hygiene audit, short PR summary (never merges)
+   - `sd-06-verify-on-main`: Merge the live base branch, local lanes, hygiene audit, short PR summary (never merges)
 3. Skill Set 2 · `iterative-optimization`, a continuous, parallel multi-pillar improvement engine:
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
-   - Supports three target kinds (`optimize` metrics & composite indices, `build` features/UI with tests & screenshots, and `judged` rubric work such as theses/research/fact-checks), strict time/spend budgets (`low`/`medium`/`high`), `auto` vs. `review` batch modes, mid-run steering (`status`, `set`, `idea`, `pause`, `resume`, `stop`, `stop now`), automatic regression reverts, and PR patch notes.
+   - Supports three target kinds (`optimize` metrics & composite indices, `build` features/UI with tests & screenshots, and `judged` rubric work such as theses/research/fact-checks), three run profiles (`low`/`medium`/`high`) that set the number of parallel experimenters and the research time, `auto` vs. `review` batch modes, mid-run steering (`status`, `set`, `idea`, `pause`, `resume`, `stop`, `stop now`), automatic regression reverts, and PR patch notes.
    - Works across Antigravity CLI, Claude Code and Codex, falling back to sequential work when subagent delegation is unavailable; requires a git repository and Bash (Git Bash on Windows).
    - Self-checks: run `bash plugins/agentic-engineering/skills/iterative-optimization/checks.sh` after editing any file in `skills/iterative-optimization/`.
    - Artifact audit: run `bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>` to list run leftovers read-only.
@@ -40,7 +40,8 @@ classDiagram
     class Coordinator {
         <<main agent, sd-00-orchestrate>>
         classifies the task as T1-T4 Fix or Feature
-        spawns one fresh subagent per stage
+        runs the stages the change needs
+        spawns subagents where an independent view matters
         enforces the gate between stages
         writes the run report
         never merges
@@ -86,20 +87,20 @@ classDiagram
     }
     class Verifier {
         <<sd-06-verify-on-main>>
-        merges origin/main into the branch
+        merges the base branch into the branch
         local CI lanes and diff hygiene audit
         short PR summary
     }
     User "1" --> "1" Coordinator : task, confirmations
     Coordinator --> User : classification, PR for review, run report
-    Coordinator "1" *-- "1" Scout : stage 1
-    Coordinator "1" *-- "1" BenchmarkAndPrune : stage 2
+    Coordinator "1" *-- "0..1" Scout : stage 1
+    Coordinator "1" *-- "0..1" BenchmarkAndPrune : stage 2
     Coordinator "1" *-- "0..1" Architect : stage 2b
     Coordinator "1" *-- "1" Builder : stage 3
-    Coordinator "1" *-- "1" FormalSpec : stage 4
-    Coordinator "1" *-- "2..*" Hunter : stage 5
-    Coordinator "1" *-- "1" Skeptic : stage 5
-    Coordinator "1" *-- "1" Reproducer : stage 5
+    Coordinator "1" *-- "0..1" FormalSpec : stage 4
+    Coordinator "1" *-- "0..*" Hunter : stage 5
+    Coordinator "1" *-- "0..1" Skeptic : stage 5
+    Coordinator "1" *-- "0..*" Reproducer : stage 5
     Coordinator "1" *-- "1" Verifier : stage 6
     Scout ..> Builder : gate and Non-Goals
     BenchmarkAndPrune ..> Builder : baseline, delete list

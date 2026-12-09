@@ -1,9 +1,10 @@
 ---
 name: sd-02-measure-and-prune
 description: >-
-  Stage 2 of the Staged Delivery loop (Model 2). Enforces measurement-first
-  benchmarking before optimizing latency/throughput/CI budgets and identifies
-  dead or superseded code paths to delete before adding new abstractions.
+  Use before implementing a change, alone or as Stage 2 of the Staged Delivery
+  loop. Takes a real before-measurement when the task has a latency,
+  throughput, memory, build-time or CI-time dimension, and lists dead or
+  superseded code paths to delete before new abstractions are added.
 ---
 
 # 02 · Measure First & Prune
@@ -23,8 +24,8 @@ Check whether the task has any performance, latency, throughput, memory, build-t
 ## Part B: pruning & deletion audit
 Inspect the target files and adjacent modules to answer:
 1. What existing helper already does ≥70% of this? Reuse it instead of duplicating.
-2. What code paths, flags, dead adapters or obsolete tests become superseded by this change and should be DELETED in the same PR?
-3. What abstractions should NOT be introduced? Avoid single-caller wrappers and speculative registries.
+2. What code paths, flags, dead adapters or obsolete tests become superseded by this change and should be deleted in the same PR?
+3. What abstractions should not be introduced? Avoid single-caller wrappers and speculative registries.
 
 ## Deliverable
 Return a half-page brief:

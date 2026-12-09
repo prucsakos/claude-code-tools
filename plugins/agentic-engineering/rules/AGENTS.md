@@ -9,11 +9,11 @@ These passive principles apply on every coding task automatically. Heavy multi-s
 - Vertical slicing is strictly opt-in. Never split work into stacked PRs or propose PR stacks unless the user explicitly asks to slice vertically (or invokes `sd-03-vertical-slice`).
 
 ## Passive Engineering Hygiene (Always Active)
-- Root-cause only (Model 3): Fix the actual cause of failures and flaky tests. Never add arbitrary retries, `sleep` waits or unmeasured timeout bumps in production code or tests as band-aids.
-- Zero-suppression hygiene (Model 4): Never silence type, lint, security or test failures with `# noqa`, `# type: ignore`, `@ts-ignore`, `eslint-disable`, `// nolint` or unconditional `.skip`. Genuine environment guards such as `pytest.mark.skipif(not docker_available())` are fine.
-- Prune as you go (Model 2): Delete superseded, dead or duplicate code paths in the same change instead of layering wrappers on top.
-- Behavioral tests & local verification (Models 5 & 6): Ship negative/behavioral regression tests that exercise real boundaries (not tautological mocks). Run the repository's local CI lanes (for example `scripts/ci/lane.py` when present) before pushing.
-- Single-task PR ergonomics (Model 3, regular & Staged Delivery work): Open single-task PRs as `--draft` while iterating, and keep the above-the-fold `## Summary` short enough to scan in about 30 seconds: plain-English behavior (problem → root cause → fix → verified on merge with `main`), with long file inventories inside `<details>`. Note: `iterative-optimization` uses its own run branch `optimize/<stamp>` and a structured multi-batch patch note.
+- Root-cause only: Fix the actual cause of failures and flaky tests. Never add arbitrary retries, `sleep` waits or unmeasured timeout bumps in production code or tests as band-aids. A retry that is part of the design is fine.
+- Zero-suppression hygiene: Never silence type, lint, security or test failures with `# noqa`, `# type: ignore`, `@ts-ignore`, `eslint-disable`, `// nolint` or unconditional `.skip`. Genuine environment guards such as `pytest.mark.skipif(not docker_available())` are fine.
+- Prune as you go: Delete superseded, dead or duplicate code paths in the same change instead of layering wrappers on top.
+- Behavioral tests & local verification: Ship negative/behavioral regression tests that exercise real boundaries (not tautological mocks). Run the repository's local CI lanes (for example `scripts/ci/lane.py` when present) before pushing.
+- Single-task PR ergonomics (regular & Staged Delivery work): Open single-task PRs as `--draft` while iterating, and keep the above-the-fold `## Summary` short enough to scan in about 30 seconds: plain-English behavior (problem → root cause → fix → verified on merge with the base branch), with long file inventories inside `<details>`. Note: `iterative-optimization` uses its own run branch `optimize/<stamp>` and a structured multi-batch patch note.
 
 ## Choosing Between the Two Skill Sets
 
@@ -35,14 +35,14 @@ At the start of any non-trivial single-task implementation, state the classifica
 | T3 High-Risk | Security/auth/policy fix, data-erasure/retention bug, migration fix, cross-service regression | New auth/guard/permission surface, provenance rule, DB migration, sandbox change, or >500 LOC |
 | T4 Frontier | Systemic latency/throughput bottleneck, multi-client race, billing/budget drift | New fleet/scaling architecture, lease/slot/budget state machine, consensus/custody protocol |
 
-Call `sd-00-orchestrate` to run the full staged-subagent pipeline automatically (it runs all applicable stages across T1–T4, keeping tier labels for calibration), or invoke any stage directly:
-- `sd-00-orchestrate`: End-to-end staged-subagent runner (`01 → 02 → Build → 04 → 05 → 06`)
+Call `sd-00-orchestrate` to run the staged pipeline (it runs the stages the change needs and skips the rest with a reason), or invoke any stage directly:
+- `sd-00-orchestrate`: End-to-end staged runner (`01 → 02 → Build → 04 → 05 → 06`, each stage when it applies)
 - `sd-01-pre-flight`: Fix/Feature Pre-Flight Gate + explicit Non-Goals
 - `sd-02-measure-and-prune`: Real before-benchmark + dead-code pruning audit
 - `sd-03-vertical-slice`: User-invoked ONLY. Day-0 vertical PR stack planner
 - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant specification & proof
 - `sd-05-adversarial-review`: Isolated worktree `Hunter → Skeptic → Mandatory Reproducer`
-- `sd-06-verify-on-main`: Merge live `origin/main`, run local lanes, hygiene audit, short PR summary (never merges)
+- `sd-06-verify-on-main`: Merge the live base branch, run local lanes, hygiene audit, short PR summary (never merges)
 
 ## Skill Set 2 — Iterative Optimization (`iterative-optimization`)
 Call `iterative-optimization` for continuous, parallel, budget-controlled improvement across measurable metrics (`optimize`), incremental features/UI (`build`) or rubric-graded work (`judged`). It uses per-pillar metric designers and researchers, parallel isolated experimenters, and a single batch integrator on a dedicated run branch (`optimize/<stamp>`).

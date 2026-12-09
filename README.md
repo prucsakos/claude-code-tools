@@ -151,13 +151,13 @@ Then use it inside Claude Code:
 Cross-tool plugin (Antigravity CLI, Claude Code, Codex) in [`plugins/agentic-engineering/`](plugins/agentic-engineering/) bundling shared always-on engineering guardrails ([`rules/AGENTS.md`](plugins/agentic-engineering/rules/AGENTS.md)) with two separate active skill sets:
 
 1. Staged Delivery (`sd-00-orchestrate` .. `sd-06-verify-on-main`), a single-task engineering delivery & verification loop (`Fix` vs. `Feature`, `T1–T4`):
-   - `sd-00-orchestrate`: end-to-end staged-subagent coordinator (`01` → `02` → Build → `04` → `05` → `06` + calibration run report)
+   - `sd-00-orchestrate`: end-to-end staged coordinator (`01` → `02` → Build → `04` → `05` → `06`, each stage when the change needs it, + run report)
    - `sd-01-pre-flight`: read-only Fix/Feature Pre-Flight Gate + Explicit Non-Goals
    - `sd-02-measure-and-prune`: real before-benchmark + dead-code pruning audit
    - `sd-03-vertical-slice`: opt-in only Day-0 stacked vertical PR plan
    - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant proof + 1:1 runtime test mapping
-   - `sd-05-adversarial-review`: isolated worktree merged with `origin/main`: parallel Scoped Hunters → Independent Skeptic → Mandatory Runnable Reproducer
-   - `sd-06-verify-on-main`: merge live `origin/main`, run local CI lanes, diff hygiene audit, ≤1,500-char behavioral PR summary (never merges)
+   - `sd-05-adversarial-review`: isolated worktree merged with the base branch: parallel Scoped Hunters → Independent Skeptic → Runnable Reproducer
+   - `sd-06-verify-on-main`: merge the live base branch, run local CI lanes, diff hygiene audit, short behavioral PR summary (never merges)
 
 2. `iterative-optimization`, a continuous, parallel multi-pillar improvement engine (formerly standalone `skills/my-iterative-optimization/`):
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
@@ -177,7 +177,8 @@ classDiagram
     class Coordinator {
         <<main agent, sd-00-orchestrate>>
         classifies the task as T1-T4 Fix or Feature
-        spawns one fresh subagent per stage
+        runs the stages the change needs
+        spawns subagents where an independent view matters
         enforces the gate between stages
         writes the run report
         never merges
@@ -223,20 +224,20 @@ classDiagram
     }
     class Verifier {
         <<sd-06-verify-on-main>>
-        merges origin/main into the branch
+        merges the base branch into the branch
         local CI lanes and diff hygiene audit
-        PR summary of at most 1500 characters
+        short PR summary
     }
     User "1" --> "1" Coordinator : task, confirmations
     Coordinator --> User : classification, PR for review, run report
-    Coordinator "1" *-- "1" Scout : stage 1
-    Coordinator "1" *-- "1" BenchmarkAndPrune : stage 2
+    Coordinator "1" *-- "0..1" Scout : stage 1
+    Coordinator "1" *-- "0..1" BenchmarkAndPrune : stage 2
     Coordinator "1" *-- "0..1" Architect : stage 2b
     Coordinator "1" *-- "1" Builder : stage 3
-    Coordinator "1" *-- "1" FormalSpec : stage 4
-    Coordinator "1" *-- "2..*" Hunter : stage 5
-    Coordinator "1" *-- "1" Skeptic : stage 5
-    Coordinator "1" *-- "1" Reproducer : stage 5
+    Coordinator "1" *-- "0..1" FormalSpec : stage 4
+    Coordinator "1" *-- "0..*" Hunter : stage 5
+    Coordinator "1" *-- "0..1" Skeptic : stage 5
+    Coordinator "1" *-- "0..*" Reproducer : stage 5
     Coordinator "1" *-- "1" Verifier : stage 6
     Scout ..> Builder : gate and Non-Goals
     BenchmarkAndPrune ..> Builder : baseline, delete list

@@ -1,7 +1,7 @@
 ---
 name: sd-03-vertical-slice
 description: >-
-  Stage 2b of the Staged Delivery loop (OPT-IN ONLY, Model 5). Decomposes a
+  Stage 2b of the Staged Delivery loop (OPT-IN ONLY). Decomposes a
   large multi-service feature or epic into a Day-0 stack of coherent vertical
   PR slices behind feature flags. CRITICAL: ONLY activate when the user EXPLICITLY asks
   to vertically slice or stack PRs. Never trigger automatically.

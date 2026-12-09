@@ -14,7 +14,7 @@ You are the orchestrator. Researchers propose ideas, experimenters test each ide
 | Experimenter | N in total, split over the pillars, fresh per idea | its worktree and branch |
 | Integrator | at most 1 at a time | batch worktree, then fast-forwards MAIN |
 
-Fill each `*-prompt.md` (every `{{…}}`) and send the text below its `---`. `measure.sh` is the only way to measure, `index.sh` combines components into one index, `footprint.sh` lists leftovers, `checks.sh` self-checks this skill, and `pillars.md` lists pillars, targets and gaming.
+Fill each `*-prompt.md` (every `{{…}}`) and send the text below its `---`. `measure.sh` is the only way to measure, `runs.sh` computes the runs per side, `index.sh` combines components into one index, `footprint.sh` lists leftovers, `checks.sh` self-checks this skill, and `pillars.md` lists pillars, targets and gaming.
 
 **Targets.** A pillar is an area (Performance, UX, Quality…); a target is a goal in it, of kind optimize (a measured metric), build (a feature with acceptance criteria and evidence: tests, screenshots or `file:line` quotes) or judged (a rubric; you judge before/after evidence). Baselines: B0 at the start, Bk after batch k.
 
@@ -49,7 +49,7 @@ After both confirmations:
 1. Stop if the working tree is not clean. Run `git -C REPO switch -c <run branch>`.
 2. Create RUN_DIR, archiving an old `state.md` under `runs/`. STATE = `RUN_DIR/state.md`; LOCK = `RUN_DIR/measure.lock` for locked targets, else `none`.
 3. Create the worktrees `RUN_DIR/wt/measure` and `RUN_DIR/wt/researcher-<pillar>` from MAIN and run SETUP_CMD in each. In `wt/measure`, measure B0 (3 runs per target) and run CORRECT_CMD, which must pass.
-4. Runs per side: `R = clamp(min(floor(T_TEST / run), floor(T_ITER / (2 × S × L × run))), 1, 5)`, where run is the B0 median run time, S = 1 with the lock (compare with Bk) else 2, and L is the number of agents sharing the lock. Equal B0 runs mean R = 1.
+4. Runs per side: R is the number printed by `bash <skill dir>/runs.sh <T_TEST s> <T_ITER s> <run s> <S> <L>`, where run is the B0 median run time, S = 1 with the lock (compare with Bk) else 2, and L is the number of agents sharing the lock. Equal B0 runs mean R = 1.
 5. Queue the user's build items, write STATE, and show the report and the commands.
 
 ## 2. Event loop

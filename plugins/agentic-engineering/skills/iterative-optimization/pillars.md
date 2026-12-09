@@ -19,4 +19,4 @@ Examples; the user may add others, including judged ones such as thesis wording.
 | Dependency health | unused, outdated, count | ignore lists, vendoring |
 | Documentation | docstrings, broken links | empty docstrings |
 
-Never count tests as quality: coverage counts only within 1 test per 100 code lines.
+The number of tests that exist is never a quality measure; failing tests may be counted. Coverage counts only while the suite stays within 1 test per 100 code lines, so adding tests beyond that cannot raise it.
