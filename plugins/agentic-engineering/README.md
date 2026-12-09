@@ -23,7 +23,7 @@ Cross-tool plugin (Antigravity CLI, Claude Code, Codex) bundling shared passive 
 
 ## Agent hierarchy and responsibilities
 
-Each diagram is a UML class diagram: a box is one agent role with its responsibilities, a filled diamond means "spawns and directs", a dashed arrow is what one role's output feeds, and the numbers say how many agents of a role exist at a time.
+Each diagram is a UML class diagram: a box is one agent role with its responsibilities, a filled diamond means "spawns and directs", a dashed arrow is what one role's output feeds, and the numbers say how many agents of a role exist at a time. In the `iterative-optimization` diagram a `model tier` box lists the models per host, and a "runs on" arrow points from a role to its tier.
 
 ### Staged Delivery (`sd-00-orchestrate` → `sd-06-verify-on-main`)
 
@@ -129,26 +129,27 @@ classDiagram
         starts batches and reverts
         pushes MAIN and updates the PR
         never edits project code
+        runs on the session's model
     }
     class MetricDesigner {
-        <<subagent, read-only>>
+        <<subagent, read-only, fast tier>>
         designs the index of one pillar
         re-designs an index that stopped moving
     }
     class Researcher {
-        <<subagent, read-only>>
+        <<subagent, read-only, capable tier>>
         reads its own checkout of MAIN
         sends ideas for one pillar
     }
     class Experimenter {
-        <<subagent, fresh per idea>>
+        <<subagent, fresh per idea, fast tier>>
         implements one idea
         writes its own worktree and branch
         measures or collects evidence
         never judges its own result
     }
     class Integrator {
-        <<subagent>>
+        <<subagent, fast tier>>
         cherry-picks or reverts the batch items
         runs CORRECT_CMD
         the only writer of MAIN
@@ -157,6 +158,22 @@ classDiagram
         <<MAIN, optimize/STAMP>>
         holds the result
         head of the pull request
+    }
+    class CapableTier {
+        <<model tier>>
+        the host's most capable model
+        reasoning effort high, xhigh on the high profile
+        Claude Code - Claude Fable 5.2
+        Codex - GPT-6.2 Astra
+        Antigravity - Gemini 4 Neon, inherited from the session
+    }
+    class FastTier {
+        <<model tier>>
+        the host's faster, cheaper coding model
+        reasoning effort left at the host's default
+        Claude Code - Claude Sonnet 5.5
+        Codex - GPT-6.2 Sol
+        Antigravity - Gemini 4 Hydrogen
     }
     User "1" --> "1" Orchestrator : plan ok, commands
     Orchestrator --> User : event lines, reports, PR
@@ -170,6 +187,10 @@ classDiagram
     Integrator ..> Orchestrator : MERGED yes or no
     Integrator --> RunBranch : fast-forwards
     Orchestrator --> RunBranch : measures, pushes
+    Researcher --> CapableTier : runs on
+    MetricDesigner --> FastTier : runs on
+    Experimenter --> FastTier : runs on
+    Integrator --> FastTier : runs on
 ```
 
 ## Compatibility & Install

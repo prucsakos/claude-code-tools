@@ -252,10 +252,10 @@ classDiagram
 ```mermaid
 flowchart TD
     U["User"]
-    O["Orchestrator (main agent): writes only RUN_DIR (STATE, harnesses, reference outputs), measures MAIN in wt/measure, accepts or rejects each idea"]
-    subgraph S["Subagents, spawned and directed by the orchestrator"]
+    O["Orchestrator (main agent, the session's model): writes only RUN_DIR (STATE, harnesses, reference outputs), measures MAIN in wt/measure, accepts or rejects each idea"]
+    subgraph S["Subagents, spawned and directed by the orchestrator. Fast model tier unless marked: Claude Sonnet 5.5, GPT-6.2 Sol or Gemini 4 Hydrogen"]
         D["Metric designer, one per pillar, after the plan and when an index saturates: reads the repo, writes nothing but a mid-run index spec"]
-        R["Researcher, one per pillar: own checkout of MAIN, writes nothing"]
+        R["Researcher, one per pillar: own checkout of MAIN, writes nothing. Capable model tier at high or xhigh effort: Claude Fable 5.2, GPT-6.2 Astra or Gemini 4 Neon"]
         E["Experimenters, N divided over the pillars: one fresh agent per idea, own worktree and branch opt/ID"]
         I["Integrator, 0–1 at a time: batch worktree, cherry-picks the accepted items"]
     end
