@@ -6,7 +6,7 @@
 set -u
 
 repo_copy=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-skill=agentic-engineering/skills/iterative-optimization
+skill=agentic-engineering/skills/iterative-optimization-v2
 targets=()
 
 if [ -n "${INSTALLED_SKILL_DIR:-}" ]; then
@@ -21,7 +21,7 @@ else
 
   cache_root="${CLAUDE_PLUGINS_DIR:-$HOME/.claude/plugins}/cache/prucsakos-tools/agentic-engineering"
   if [ -d "$cache_root" ]; then
-    latest=$(ls -1d "$cache_root"/*/skills/iterative-optimization 2>/dev/null | LC_ALL=C sort | tail -n 1)
+    latest=$(ls -1d "$cache_root"/*/skills/iterative-optimization-v2 2>/dev/null | LC_ALL=C sort | tail -n 1)
     [ -n "$latest" ] && [ -d "$latest" ] && targets+=("$latest")
   fi
 

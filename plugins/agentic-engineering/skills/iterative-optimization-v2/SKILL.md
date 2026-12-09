@@ -1,5 +1,5 @@
 ---
-name: iterative-optimization
+name: iterative-optimization-v2
 description: "Use when the user wants code made measurably better (faster, smaller, cheaper, more accurate), features or UI built in small tested increments, or non-code work in git improved against a rubric; also for multi-area runs over UX, UI, accessibility, SEO, i18n, quality, hygiene, dependencies, docs, DX, OX or security. Requires git and Bash."
 ---
 
