@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
-# Structural self-check of this skill. Run it after editing any of the skill's files:
-#   bash plugins/agentic-engineering/skills/iterative-optimization/check.sh
-# It checks structure, never wording:
+# Structural self-check of this skill; run it after editing any of its files. It checks:
 #   1. SKILL.md frontmatter: name equals the folder name; description has 1 to 1024 characters.
-#   2. Each *-prompt.md: every {{X}} below the first --- line is listed in the placeholder
-#      table above it, and every listed placeholder is used below it. An unlisted {{X}} is
-#      never filled, so it reaches the spawned subagent literally.
-#   3. Every "section N" in the skill's .md files has a "## N." heading in SKILL.md.
-#   4. Every reply literal SKILL.md acts on, a backticked `FIELD: value` or a bare status value
-#      such as `timeout-partial`, is a field and value of a role reply format: the last fenced
-#      block of each *-prompt.md, or a backticked one-line reply such as the researcher DONE line.
+#   2. Each *-prompt.md: every {{X}} below the first --- line is in the placeholder table above
+#      it, and every listed one is used. An unlisted {{X}} reaches the subagent unfilled.
+#   3. Every "section N" in the .md files has a "## N." heading in SKILL.md.
+#   4. Every reply literal SKILL.md acts on (a backticked `FIELD: value`, or a bare status such
+#      as `timeout-partial`) is defined by a role reply: the last fenced block of a *-prompt.md,
+#      or a backticked one-line reply such as the researcher DONE line.
 # Prints one "FAIL <file>: <reason>" line per defect and exits 1, or prints OK and exits 0.
-# Each awk program strips CR first, because Windows checkouts may have CRLF line endings.
+# Every awk program strips CRs, for CRLF checkouts.
 set -u
 
 skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -111,7 +108,7 @@ check_reply_contract() {
       fence = !fence; next
     }
     file != "SKILL.md" && fence { block[++block_lines] = $0; next }
-    # A one-line reply, such as the researcher final answer, is a backticked "FIELD: a | b" outside the blocks.
+    # A one-line reply is a backticked "FIELD: a | b" outside the blocks.
     file != "SKILL.md" {
       text = $0
       while (match(text, /`[A-Z_]+: [^`]* [|] [^`]*`/)) {
@@ -137,8 +134,7 @@ check_reply_contract() {
           if (field !~ /^[A-Z][A-Z_]*$/ && !(field in fields) && value !~ /^(yes|no)$/) continue
           if (!((field, value) in values)) { print "FAIL SKILL.md: line " FNR ": " literal " — no role reply defines it"; bad = 1 }
         } else if (literal ~ /^[a-z]+(-[a-z]+)+$/ && !(literal in any_value)) {
-          # A bare status value such as "timeout-partial" is a hyphenated word; one that starts with a role
-          # name, such as "researcher-code-hygiene", is an agent name instead.
+          # A bare status value is a hyphenated word; one that starts with a role name is an agent name.
           split(literal, words, "-")
           if (!(words[1] in roles)) { print "FAIL SKILL.md: line " FNR ": " literal " — no role reply defines it"; bad = 1 }
         }

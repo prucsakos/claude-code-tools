@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Behavior self-test of footprint.sh: seeds run leftovers into a temp repo and checks the
-# contract in its header comment. Prints one "FAIL: <assertion>: expected .. got .." line per
-# broken assertion and exits 1; prints "OK (<n> assertions)" and exits 0 otherwise.
-#
-# Usage: bash footprint-check.sh [footprint.sh to test]   (default: the footprint.sh next to this file)
+# Self-test of footprint.sh: seeds run leftovers into a temp repo and checks its header contract.
+# Prints one "FAIL: <assertion>: expected .. got .." line per broken assertion and exits 1, or
+# "OK (<n> assertions)" and exits 0.   Usage: bash footprint-check.sh [footprint.sh to test]
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +16,6 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=check GIT_AUTHOR_EMAIL=check@example.invalid
 export GIT_COMMITTER_NAME=check GIT_COMMITTER_EMAIL=check@example.invalid
 
-# check <assertion> <expected> <actual>
 check() {
   assertions=$((assertions + 1))
   if [ "$2" != "$3" ]; then
@@ -27,13 +24,12 @@ check() {
   fi
 }
 
-# new_repo <dir>: a repo with one commit; prints its top level as git reports it, the form
-# footprint.sh derives RUN_DIR from.
+# new_repo <dir>: a repo with one commit; prints its top level, which RUN_DIR derives from.
 new_repo() {
   git init -q "$1" && git -C "$1" commit -q --allow-empty -m init && git -C "$1" rev-parse --show-toplevel
 }
 
-# footprint <repo>: footprint.sh's output with CRs dropped, so comparisons also hold on Windows Git Bash.
+# footprint <repo>: its output with CRs dropped, for Windows Git Bash.
 footprint() {
   bash "$footprint" "$1" | tr -d '\r'
 }

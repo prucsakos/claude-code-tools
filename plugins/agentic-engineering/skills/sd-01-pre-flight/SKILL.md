@@ -1,36 +1,33 @@
 ---
 name: sd-01-pre-flight
 description: >-
-  Stage 1 of the Staged Delivery loop (Models 6 & 4). Runs a fast,
-  read-only Fix-vs-Feature Pre-Flight Gate and writes explicit Non-Goals before
-  any production code is written. Catches unplanned work, threat-model bypasses,
-  legacy data breakages, and scope creep in under 5 minutes.
+  Stage 1 of Staged Delivery. A fast read-only Fix-or-Feature Pre-Flight Gate with
+  explicit Non-Goals, run before any production code. Catches unplanned work,
+  threat-model bypasses, legacy-data breakage and scope creep.
 ---
 
-# 01 · Pre-Flight Gate & Explicit Non-Goals
+# 01 · Pre-Flight Gate and Non-Goals
 
-Run this **before writing production code** (standalone or as Stage 1 of `sd-00-orchestrate`).
+Run before writing production code, standalone or as Stage 1 of `sd-00-orchestrate`. A read-only **Scout** subagent (or a read-only pass) inspects callers, config defaults, existing helpers and persisted data schemas. Edit nothing.
 
-## Execution (Read-Only Scout Subagent)
-Spawn a read-only **Scout subagent** (or run a read-only reconnaissance pass) to inspect callers, config defaults, existing helpers, and persisted data schemas. Do **not** edit files in this stage.
+## Output: four points, for a Fix or a Feature
 
-## Output Template — Choose **Fix** or **Feature**
+**Fix** (repairs existing behavior)
+1. **Priority and reality:** is it planned or requested, and does the failure happen in real usage, not at an unreachable threshold or on an observe-only path?
+2. **Root cause and bypass:** the exact causal mechanism. For a security, policy or guard fix: how could a user or model route around it (artifacts, sandbox, another endpoint, shipped default config)?
+3. **Legacy data and rollout:** what happens on deploy to accounts, sessions, DB rows or indexes created before the fix?
+4. **Diff budget and Non-Goals:** the largest LOC the defect's severity justifies, and 2–4 things we will not refactor or build.
 
-### If the task is a **FIX** (Repairing Existing Behavior)
-1. **Priority & Reality Check:** Is this actively planned/requested, and does the failure actually occur in real usage (not an unreachable threshold or observe-only path)?
-2. **Root Cause & Bypass Check:** What is the exact causal mechanism? If this is a security/policy/guard fix, how could a user or model trivially route around it (e.g., via artifacts, sandbox, alternate endpoint, or shipped default config)?
-3. **Legacy Data & Rollout Impact:** What happens immediately on deploy to pre-existing accounts, sessions, DB rows, or indexes created *before* this fix?
-4. **Proportional Diff Budget & Non-Goals:** Maximum justifiable LOC for this defect's severity + 2–4 explicit **Non-Goals** (what we will NOT refactor or build).
+**Feature** (adds a capability)
+1. **Outcome and priority:** the user or operator behavior required, in 1–2 plain sentences.
+2. **Non-Goals:** 3–5 concrete things out of scope (e.g. no new UI surface, no compatibility protocol, no unrelated service moves), so the builder cannot over-engineer.
+3. **Existing-system and security impact:** the contracts, auth boundaries, defaults and legacy records it touches, and how it must fail closed.
+4. **Verification and diff budget:** a LOC budget and 2–3 negative or edge behavioral tests (denied, unverified, error, legacy states) that must exist before completion.
 
-### If the task is a **FEATURE** (Adding New Capability)
-1. **Outcome & Priority:** Exact user/operator behavior required (1–2 plain-English sentences).
-2. **Explicit Non-Goals (Scope Fence):** List 3–5 concrete things explicitly *out of scope* (e.g., no new UI surface, no marketplace, no compatibility protocol, no unrelated service moves) so coding agents cannot over-engineer.
-3. **Existing-System & Security Impact:** Which existing contracts, auth boundaries, defaults, or legacy records does this touch? How must it fail closed?
-4. **Verification Plan & Diff Budget:** Target LOC budget + 2–3 negative/edge behavioral test cases (denied, unverified, error, legacy states) that must exist before completion.
+## Stop conditions
 
-## Stop Conditions (Abort Before Coding)
-Flag a **PRE-FLIGHT BLOCKER** and ask the user before writing code if:
-- The ticket is unplanned or the trigger cannot happen in practice.
-- The proposed fix leaves an obvious bypass open (broken threat model).
-- Shipping the change breaks existing users/accounts without a migration/backfill plan.
-- The minimum viable diff wildly exceeds the defect's severity.
+Flag a **PRE-FLIGHT BLOCKER** and ask the user before any code if:
+- the ticket is unplanned, or the trigger cannot happen in practice;
+- the fix leaves an obvious bypass open;
+- the change breaks existing users or accounts without a migration or backfill plan;
+- the smallest viable diff far exceeds the defect's severity.

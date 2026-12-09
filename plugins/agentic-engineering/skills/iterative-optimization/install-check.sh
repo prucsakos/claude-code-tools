@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
-# Installed-copy drift check: compares this skill folder with installed plugin copies
-# (Antigravity CLI, Claude Code plugin cache, Codex) or INSTALLED_SKILL_DIR when set.
-# CRs are dropped before each compare, so a CRLF checkout or installed copy is not drift.
-# It never copies or changes anything.
-# Prints "installed copy matches (<n> files)" and exits 0; one "FAIL <file>: <reason>" line
-# per differing, missing or extra file and exits 1; "not installed" and exits 2.
-#
-# Usage: bash plugins/agentic-engineering/skills/iterative-optimization/install-check.sh
+# Compares this skill folder with its installed copies (Antigravity CLI, Claude Code plugin
+# cache, Codex), or with INSTALLED_SKILL_DIR when set. CRs are ignored. It changes nothing.
+# Prints "installed copy matches (..)" and exits 0; one "FAIL <file>: <reason>" line per
+# differing, missing or extra file and exits 1; "not installed" and exits 2.
 set -u
 
 repo_copy=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -40,7 +36,7 @@ fi
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
-# list_files <dir>: the path of every file under <dir>, relative to it, sorted for comm.
+# list_files <dir>: relative file paths, sorted for comm.
 list_files() {
   (cd "$1" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
 }

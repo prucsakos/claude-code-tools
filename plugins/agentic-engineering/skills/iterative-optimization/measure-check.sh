@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Behavior self-test of measure.sh: runs it against tiny fake commands and checks the
-# contract in its header comment. Prints one "FAIL <case>: expected .. got .." line per
-# broken case and exits 1; prints "OK" and exits 0 otherwise. Takes about 2 s.
-#
-# Usage: bash measure-check.sh [measure.sh to test]   (default: the measure.sh next to this file)
+# Self-test of measure.sh against tiny fake commands; checks its header contract.
+# Prints one "FAIL <case>: expected .. got .." line per broken case and exits 1, or OK and exits 0.
+# Usage: bash measure-check.sh [measure.sh to test]
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -12,7 +10,6 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 failures=0
 
-# check <case> <expected> <actual>
 check() {
   if [ "$2" != "$3" ]; then
     echo "FAIL $1: expected $(printf %q "$2") got $(printf %q "$3")"
@@ -20,8 +17,7 @@ check() {
   fi
 }
 
-# measure <runs> <timeout_s> <time|stdout> <lockdir|none> <command>, with the scratch dir as workdir.
-# CRs are dropped so the comparisons also hold on Windows Git Bash.
+# measure <args>: runs it in the scratch dir, CRs dropped for Windows Git Bash.
 measure() {
   bash "$measure" "$scratch" "$@" | tr -d '\r'
 }

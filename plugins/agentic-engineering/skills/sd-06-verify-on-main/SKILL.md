@@ -1,54 +1,37 @@
 ---
 name: sd-06-verify-on-main
 description: >-
-  Stage 6 of the Staged Delivery loop (Model 3). Merges current origin/main,
-  runs local CI lanes and targeted behavioral tests, audits the diff for stray
-  suppressions or band-aids, and drafts a <=1,500-char plain-English behavioral
-  PR summary. NEVER merges the PR (user-only action).
+  Stage 6 of Staged Delivery. Merges current origin/main, runs local CI lanes and
+  targeted tests, audits the diff for suppressions and band-aids, and drafts a
+  PR summary of at most 1,500 characters. Never merges the PR.
 ---
 
-# 06 · Verify on Main & Handoff (Never Merge)
+# 06 · Verify on Main and Handoff
 
-Final verification and communication pass before handing a PR to a human reviewer or marking it ready.
+The last pass before a human reviews the PR. **Never merge**: no `gh pr merge`, no auto-merge.
 
-## Hard Rule
-- **NEVER merge the PR.** Never run `gh pr merge` or enable auto-merge. Merging is strictly a user-only action.
+A fresh **Verifier** subagent runs these in order:
 
-## Execution (Verifier Subagent)
-Spawn a fresh **Verifier subagent** to execute these 5 checks in order:
-
-### 1. Sync with Live `origin/main`
-- Run `git fetch origin main` and verify the branch contains latest `origin/main` (merge/rebase cleanly if behind and resolve any conflicts without dropping upstream fixes).
-- Catch cross-PR integration drift (removed kwargs, renamed endpoints, changed UI contracts) *before* CI or reviewers see it.
-
-### 2. Local CI Lanes & Targeted Verification
-- Run the repo's local CI verification (e.g., `scripts/ci/lane.py` or affected unit, lint, typecheck, and contract suites) on the merged state.
-- Do **not** append `Lanes-Skipped` unless a genuine unfixable environment blocker exists; if local tooling has a small fixable bug, note it clearly for the user.
-- Record exact commands and pass counts (e.g., `unit-python: 148 passed`, `vitest: 3,709 passed`).
-
-### 3. Diff Hygiene Audit (`git diff origin/main...HEAD`)
-Scan added lines (`+`) and reject/flag:
-- Band-aids: added `sleep()`, arbitrary retry loops, or unmeasured timeout bumps.
-- Unjustified suppressions: net-new `# noqa`, `# type: ignore`, `@ts-ignore`, `eslint-disable`, `// nolint`, or unconditional `.skip` (benign env guards like `skipif(not docker)` are fine).
-- Leftover debug logs, unused helpers, or dead code paths that should have been deleted.
-
-### 4. Draft ≤1,500-Char Plain-English Behavioral PR Summary
-Keep the top `## Summary` scannable in <30 seconds (no 7,000-char agent file dumps!):
+1. **Sync:** `git fetch origin main`. If the branch is behind, merge or rebase and resolve conflicts without dropping upstream fixes. This catches cross-PR drift (removed kwargs, renamed endpoints, changed UI contracts) before CI or reviewers do.
+2. **Local lanes:** run the repo's local CI (`scripts/ci/lane.py`, or the affected unit, lint, typecheck and contract suites) on the merged state. Record the commands and pass counts (`unit-python: 148 passed`). Add `Lanes-Skipped` only for an unfixable environment blocker; note a small fixable tooling bug for the user.
+3. **Diff hygiene:** in the added lines of `git diff origin/main...HEAD`, flag:
+   - band-aids: `sleep()`, arbitrary retry loops, unmeasured timeout bumps;
+   - new suppressions: `# noqa`, `# type: ignore`, `@ts-ignore`, `eslint-disable`, `// nolint`, unconditional `.skip` (environment guards such as `skipif(not docker)` are fine);
+   - debug logs, unused helpers and dead code.
+4. **PR summary:** at most 1,500 characters above the fold, readable in 30 seconds:
 
 ```markdown
 ## Summary
-- **Problem / Need:** Plain-English user, operator, or CI behavior before this change (cite triggering PR/issue if applicable).
-- **Root Cause / Design:** Exact causal mechanism or bounded design decision (+ key Non-Goals).
-- **Change:** What invariant now holds (and what dead paths were deleted).
-- **Adversarial & Formal Check:** 1 line summarizing Stage 4/5 results (e.g. `0 surviving findings after probing auth, pools, rollout on merge with main <sha>`).
-- **Verified on `origin/main` (`<short-sha>`):** Exact local lanes & test counts run.
+- **Problem / Need:** the behavior before this change, in plain English (cite the triggering PR or issue).
+- **Root Cause / Design:** the causal mechanism or bounded design decision, with the key Non-Goals.
+- **Change:** the invariant that now holds, and the dead paths deleted.
+- **Adversarial & Formal Check:** one line on Stages 4 and 5 (e.g. `0 surviving findings after probing auth, pools, rollout on merge with main <sha>`).
+- **Verified on `origin/main` (`<short-sha>`):** the local lanes and test counts run.
 
 <details>
-<summary>Changed files & detailed notes</summary>
+<summary>Changed files and notes</summary>
 ...
 </details>
 ```
 
-### 5. Clean Handoff (Stop Before Merge)
-- Update the draft PR description (or print the summary if no PR is open yet).
-- Ask the user whether to mark ready (`gh pr ready`) if still draft—or leave ready for human review. **Stop here. Never merge.**
+5. **Handoff:** update the draft PR description, or print the summary if no PR exists. Ask the user whether to mark it ready (`gh pr ready`). Then stop; never merge.

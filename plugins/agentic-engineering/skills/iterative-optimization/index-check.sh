@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Behavior self-test of index.sh: runs it on tiny specs whose commands echo fixed values,
-# and checks the contract in its header comment. Prints one "FAIL <case>: expected .. got .."
-# line per broken case and exits 1; prints "OK" and exits 0 otherwise. Takes about 2 s.
-#
-# Usage: bash index-check.sh [index.sh to test]   (default: the index.sh next to this file)
+# Self-test of index.sh on tiny specs whose commands echo fixed values; checks its header contract.
+# Prints one "FAIL <case>: expected .. got .." line per broken case and exits 1, or OK and exits 0.
+# Usage: bash index-check.sh [index.sh to test]
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -12,7 +10,6 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 failures=0
 
-# check <case> <expected> <actual>
 check() {
   if [ "$2" != "$3" ]; then
     echo "FAIL $1: expected $(printf %q "$2") got $(printf %q "$3")"

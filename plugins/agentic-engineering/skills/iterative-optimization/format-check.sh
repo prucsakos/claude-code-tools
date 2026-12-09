@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
-# Format self-check of this skill. Run it after editing any of the skill's files:
-#   bash plugins/agentic-engineering/skills/iterative-optimization/format-check.sh
-# It checks file format, never wording:
+# Format self-check of this skill; run it after editing any of its files. It checks:
 #   1. Markdown tables in the skill's .md files and in the README.md section headed with the
-#      skill's name: every row has as many cells as its header row, counted as GitHub does
-#      (unescaped "|", leading and trailing "|" optional; fenced code blocks skipped). A row with
-#      fewer cells renders with a merged or empty column; extra cells are dropped.
-#   2. Every *.sh in this folder has no CR byte. .gitattributes here sets "*.sh text eol=lf", so git
-#      writes LF into the working tree on every platform, also with core.autocrlf on Windows; a CR
-#      means an editor wrote CRLF, and bash rejects that script. So the working-tree file is tested.
-#   3. Every *.sh in this folder passes "bash -n".
+#      skill's name: every row has as many cells as its header, counted as GitHub does
+#      (unescaped "|", outer "|" optional, fenced code skipped).
+#   2. No *.sh here has a CR byte: bash rejects a CRLF script, and .gitattributes sets eol=lf.
+#   3. Every *.sh here passes "bash -n".
 # Prints one "FAIL <file>:<line>: <reason>" line per defect and exits 1, or prints OK and exits 0.
 set -u
 
@@ -17,8 +12,8 @@ skill_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 skill_name=${skill_dir##*/}
 readme="$skill_dir/../../README.md"
 
-# check_tables <file> <heading text or empty>: with a heading text, only the section under a heading
-# that contains it is checked, up to the next heading of the same or a higher level.
+# check_tables <file> <heading text or empty>: with a heading text, only the section under the
+# heading that contains it is checked.
 check_tables() {
   awk -v file="${1##*/}" -v heading="$2" '
     function cells(row, n) {

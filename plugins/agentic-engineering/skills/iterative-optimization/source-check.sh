@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Check that every source a prompt's placeholder table names exists in SKILL.md.
-#
-# Usage: bash source-check.sh [skill_dir]   (default: the directory of this script)
+# Checks that every source a prompt's placeholder table names exists in SKILL.md; otherwise a
+# renamed input, step or paragraph leaves a row that points at nothing.
+# Usage: bash source-check.sh [skill_dir]
 # In each "| {{X}} | <source> |" row of the *-prompt.md files it resolves:
 #   Plan input NAME[, NAME]   a row of SKILL.md's "| Input | Default and notes |" table
 #   setup step N              a numbered item "N." under "## 1. Setup"
 #   section N, Name           a bold paragraph lead "**Name" under "## N."
-# Prints one line per reference that does not resolve and exits 1; else prints the
-# count checked and exits 0. Without it, renaming an input, a step or a paragraph
-# leaves prompt rows that point at nothing, and the orchestrator guesses the value.
+# Prints one line per unresolved reference and exits 1; else prints the count and exits 0.
 set -u
 
 dir=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}

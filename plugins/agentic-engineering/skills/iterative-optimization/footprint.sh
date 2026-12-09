@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# Run footprint: lists what runs of this skill left in a repo, at any time, also after a
-# session that died before its final report. Read-only: it prints delete commands, never runs them.
-#   bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>
-# Lists, one item per line, each line ending with its delete command:
-#   worktrees under RUN_DIR = <REPO>.optimize/, local and remote-tracking opt/* and optimize/*
-#   branches, Optimize-Run trailer commits on those branches per run id, and RUN_DIR with its size.
-# Remote branches are read from the remote-tracking refs (as of the last fetch), not from the network.
-# A run branch optimize/<stamp> may be a PR head and holds the run's result, so its local delete
-# is commented out; every remote delete is commented out too. optimize/<stamp>-shots holds only
-# the screenshots a PR body shows: its local copy may go, its remote one serves the PR's images.
+# Lists what runs of this skill left in a repo, at any time, also after a session that died.
+# Read-only: it prints delete commands and never runs them.   Usage: bash footprint.sh <REPO>
+# One item per line, each ending with its delete command: worktrees under RUN_DIR =
+# <REPO>.optimize/, local and remote-tracking opt/* and optimize/* branches (as of the last
+# fetch), Optimize-Run trailer commits per run id, and RUN_DIR with its size.
+# Commented out: the local delete of a run branch optimize/<stamp>, which holds the result and
+# may be a PR head, and every remote delete. optimize/<stamp>-shots holds only PR screenshots.
 # Prints "nothing left" when clean.
 set -u
 
@@ -20,14 +17,13 @@ repo=$(git -C "$1" rev-parse --show-toplevel) || exit 2
 run_dir="$repo.optimize"
 items=0
 
-# Branch names, remotes, paths and trailers may hold shell metacharacters or terminal escapes:
-# a command quotes every such value, and a description drops control characters.
-# q <value>: the value shell-quoted for a printed command.
+# Values may hold shell metacharacters or terminal escapes: a command quotes them (q), and a
+# description drops control characters.
 q() {
   printf '%q' "$1"
 }
 
-# item <description> <command>: one inventory line; the command is printed, never run.
+# item <description> <command>: one inventory line.
 item() {
   printf '%-72s %s\n' "$(printf '%s' "$1" | tr -d '\000-\037\177')" "$2"
   items=$((items + 1))

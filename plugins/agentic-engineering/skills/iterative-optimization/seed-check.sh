@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
-# Seeded-defect test of the self-checks: proves each check still catches its defect class.
-# Run it after editing a check script or the skill's layout:
-#   bash plugins/agentic-engineering/skills/iterative-optimization/seed-check.sh
-# It copies this skill folder to a temp directory and runs every check named in the seed table
-# on the unmodified copy, which must pass. Then, per seed, it applies the seed's sed edit to a
-# fresh copy and runs the seed's check there; the check must exit 1 and print a line containing
-# the seed's expected text. Each check finds the skill by its own directory, so the copy's
-# script checks the copy. The copy keeps the folder name, which check.sh compares with the
-# frontmatter name.
-# Prints "OK (<n> seeds caught)" and exits 0; else one line per problem and exits 1:
+# Seeded-defect test: proves each self-check still catches its defect class. Run it after
+# editing a check script or the skill's layout.
+# Every check in the seed table must pass on an unmodified temp copy of this folder. Then, per
+# seed, its sed edit is applied to a fresh copy, and its check must exit 1 with a line that
+# holds the expected text. The copy keeps the folder name, which check.sh compares.
+# Prints "OK (<n> seeds caught)" and exits 0; else exits 1 with one line per problem:
 #   "MISSED <seed>: <check> exited <status>"   the check let the defect through
-#   "FAIL seed did not apply: <seed>"          the sed edit changed nothing; not counted as caught
+#   "FAIL seed did not apply: <seed>"          the sed edit changed nothing
 #   "FAIL <check> fails on the unmodified skill"
 # To cover a new defect class, add one row to the table.
 set -u
