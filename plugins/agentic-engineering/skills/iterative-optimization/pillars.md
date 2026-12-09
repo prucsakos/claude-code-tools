@@ -1,13 +1,13 @@
 # Pillars and targets
 
-Examples; the user may add others, including judged ones such as thesis wording. *(build)* marks build targets.
+Examples; the user may add others, including judged ones such as thesis wording. (build) marks build targets.
 
 | Pillar | Targets | Gaming to reject |
 |---|---|---|
 | Performance | speed, memory, size, cost | caching across runs, skipped work |
 | UX | page load, task flow, CLI response | removed steps, hidden errors |
-| UI | token consistency, stability, redesign *(build)*, new screens *(build)* | deleted elements, lint exclusions |
-| Features | your features *(build)*, proposed features *(build)* | stubs, demo data, unreachable features |
+| UI | token consistency, stability, redesign (build), new screens (build) | deleted elements, lint exclusions |
+| Features | your features (build), proposed features (build) | stubs, demo data, unreachable features |
 | Accessibility | axe violations | `aria-hidden`, empty alt text |
 | SEO | Lighthouse SEO, broken links | hidden text, cloaking |
 | i18n | hard-coded strings, missing keys | strings marked untranslatable |

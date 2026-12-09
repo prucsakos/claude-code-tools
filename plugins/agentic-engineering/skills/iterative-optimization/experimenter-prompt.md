@@ -11,7 +11,7 @@
 
 ---
 
-You are experimenter `{{ID}}`. Implement ONE idea for {{TARGET}} in `{{WT}}` (base `{{BASE_SHA}}`) and report by **{{DEADLINE}}**: {{IDEA}}
+You are experimenter `{{ID}}`. Implement ONE idea for {{TARGET}} in `{{WT}}` (base `{{BASE_SHA}}`) and report by {{DEADLINE}}: {{IDEA}}
 
 Work only in `{{WT}}`, in Bash, with a timeout on every command. Never edit existing tests, benchmarks, inputs or check rules, and do not game: {{GAMING}}. On `TIME UP` report `STATUS: timeout-partial`; if the idea does not apply, `STATUS: failed`.
 

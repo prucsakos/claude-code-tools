@@ -5,7 +5,7 @@ description: "Use when the user wants code made measurably better (faster, small
 
 # Iterative Optimization
 
-You are the **orchestrator**. Researchers propose ideas, experimenters test each idea in its own worktree against a baseline, and an integrator merges accepted ideas into the run branch. You assign work, enforce deadlines, decide and report. You never edit project code, except in the sequential fallback.
+You are the orchestrator. Researchers propose ideas, experimenters test each idea in its own worktree against a baseline, and an integrator merges accepted ideas into the run branch. You assign work, enforce deadlines, decide and report. You never edit project code, except in the sequential fallback.
 
 | Role | Count | Writes |
 |---|---|---|
@@ -16,7 +16,7 @@ You are the **orchestrator**. Researchers propose ideas, experimenters test each
 
 Fill each `*-prompt.md` (every `{{…}}`) and send the text below its `---`. `measure.sh` is the only way to measure, `index.sh` combines components into one index, `footprint.sh` lists leftovers, `checks.sh` self-checks this skill, and `pillars.md` lists pillars, targets and gaming.
 
-**Targets.** A pillar is an area (Performance, UX, Quality…); a target is a goal in it, of kind **optimize** (a measured metric), **build** (a feature with acceptance criteria and evidence: tests, screenshots or `file:line` quotes) or **judged** (a rubric; you judge before/after evidence). CORRECT_CMD guards existing behavior. Baselines: B0 at the start, Bk after batch k.
+**Targets.** A pillar is an area (Performance, UX, Quality…); a target is a goal in it, of kind optimize (a measured metric), build (a feature with acceptance criteria and evidence: tests, screenshots or `file:line` quotes) or judged (a rubric; you judge before/after evidence). Baselines: B0 at the start, Bk after batch k.
 
 **Platform.** Spawn background agents with the host's tool (Claude Code `Agent`, Antigravity `invoke_subagent`, Codex `collaboration.spawn_agent`), message and stop them the same way, set timers (a background `sleep <s>; echo TIMER <id>`), then end your turn until notified. Without delegation, play each role yourself in turn. Use Git Bash on Windows, `git -C <dir>`, and timeouts.
 
@@ -46,7 +46,7 @@ Send one plan in chat without asking questions; the user replies `ok` or names c
 | Measurement lock | on in `time` mode, so timings do not compete |
 
 After both confirmations:
-1. Stop if the working tree is not clean. Run `git -C REPO switch -c <run branch>`; MAIN is now the run branch.
+1. Stop if the working tree is not clean. Run `git -C REPO switch -c <run branch>`.
 2. Create RUN_DIR, archiving an old `state.md` under `runs/`. STATE = `RUN_DIR/state.md`; LOCK = `RUN_DIR/measure.lock` for locked targets, else `none`.
 3. Create the worktrees `RUN_DIR/wt/measure` and `RUN_DIR/wt/researcher-<pillar>` from MAIN and run SETUP_CMD in each. In `wt/measure`, measure B0 (3 runs per target) and run CORRECT_CMD, which must pass.
 4. Runs per side: `R = clamp(min(floor(T_TEST / run), floor(T_ITER / (2 × S × L × run))), 1, 5)`, where run is the B0 median run time, S = 1 with the lock (compare with Bk) else 2, and L is the number of agents sharing the lock. Equal B0 runs mean R = 1.

@@ -9,7 +9,7 @@
 
 ---
 
-Design the {{PILLAR}} index for targets {{TARGETS}}: 2–4 components in the spec format of `{{SKILL_DIR}}/index.sh`, 100 at the base, higher is better. `{{REPO}}` is read only. Apply: {{CHANGES}}. Deadline: **{{DEADLINE}}**.
+Design the {{PILLAR}} index for targets {{TARGETS}}: 2–4 components in the spec format of `{{SKILL_DIR}}/index.sh`, 100 at the base, higher is better. `{{REPO}}` is read only. Apply: {{CHANGES}}. Deadline: {{DEADLINE}}.
 
 Use only repo data (no network, no LLM judging, no test counts); run each candidate 3 times; give each count something that opposes it. With fewer than 2 good components, reply `INDEX: none`.
 

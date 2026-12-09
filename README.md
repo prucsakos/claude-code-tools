@@ -148,21 +148,21 @@ Then use it inside Claude Code:
 
 ## Plugin: agentic-engineering
 
-Cross-tool plugin (**Antigravity CLI**, **Claude Code**, **Codex**) in [`plugins/agentic-engineering/`](plugins/agentic-engineering/) bundling shared always-on engineering guardrails ([`rules/AGENTS.md`](plugins/agentic-engineering/rules/AGENTS.md)) with two separate active skill sets:
+Cross-tool plugin (Antigravity CLI, Claude Code, Codex) in [`plugins/agentic-engineering/`](plugins/agentic-engineering/) bundling shared always-on engineering guardrails ([`rules/AGENTS.md`](plugins/agentic-engineering/rules/AGENTS.md)) with two separate active skill sets:
 
-1. **Staged Delivery (`sd-00-orchestrate` .. `sd-06-verify-on-main`)** — single-task engineering delivery & verification loop (`Fix` vs. `Feature`, `T1–T4`):
-   - `sd-00-orchestrate` — end-to-end staged-subagent coordinator (`01` → `02` → Build → `04` → `05` → `06` + calibration run report)
-   - `sd-01-pre-flight` — read-only Fix/Feature Pre-Flight Gate + Explicit Non-Goals
-   - `sd-02-measure-and-prune` — real before-benchmark + dead-code pruning audit
-   - `sd-03-vertical-slice` — opt-in only Day-0 stacked vertical PR plan
-   - `sd-04-formal-verify` — TLA+/TLC or Lean 4 invariant proof + 1:1 runtime test mapping
-   - `sd-05-adversarial-review` — isolated worktree merged with `origin/main`: parallel Scoped Hunters → Independent Skeptic → Mandatory Runnable Reproducer
-   - `sd-06-verify-on-main` — merge live `origin/main`, run local CI lanes, diff hygiene audit, ≤1,500-char behavioral PR summary (never merges)
+1. Staged Delivery (`sd-00-orchestrate` .. `sd-06-verify-on-main`), a single-task engineering delivery & verification loop (`Fix` vs. `Feature`, `T1–T4`):
+   - `sd-00-orchestrate`: end-to-end staged-subagent coordinator (`01` → `02` → Build → `04` → `05` → `06` + calibration run report)
+   - `sd-01-pre-flight`: read-only Fix/Feature Pre-Flight Gate + Explicit Non-Goals
+   - `sd-02-measure-and-prune`: real before-benchmark + dead-code pruning audit
+   - `sd-03-vertical-slice`: opt-in only Day-0 stacked vertical PR plan
+   - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant proof + 1:1 runtime test mapping
+   - `sd-05-adversarial-review`: isolated worktree merged with `origin/main`: parallel Scoped Hunters → Independent Skeptic → Mandatory Runnable Reproducer
+   - `sd-06-verify-on-main`: merge live `origin/main`, run local CI lanes, diff hygiene audit, ≤1,500-char behavioral PR summary (never merges)
 
-2. **`iterative-optimization`** — continuous, parallel multi-pillar improvement engine (formerly standalone `skills/my-iterative-optimization/`):
+2. `iterative-optimization`, a continuous, parallel multi-pillar improvement engine (formerly standalone `skills/my-iterative-optimization/`):
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
    - Supports `optimize` (measurable metrics & composite pillar indices), `build` (features/UI with tests & screenshots), and `judged` (rubric-graded non-code repos such as theses, research, or fact-checking) across four pillar groups (Product, Reach, Engineering, Code health) or user-defined pillars.
-   - Cross-tool across Antigravity CLI, Claude Code, and Codex, with sequential fallback when delegation is unavailable; requires a writable git repo and Bash (Git Bash on Windows).
+   - Works across Antigravity CLI, Claude Code and Codex, falling back to sequential work when delegation is unavailable; requires a writable git repo and Bash (Git Bash on Windows).
 
 Staged Delivery agents (UML class diagram: a box is one role with its responsibilities, a filled diamond means "spawns and directs", a dashed arrow is what a role's output feeds; the Coordinator passes every result on):
 
@@ -276,9 +276,9 @@ flowchart TD
 
 **Install**
 
-- **Claude Code:** `claude plugin marketplace add prucsakos/claude-code-tools` then `claude plugin install agentic-engineering@prucsakos-tools` (invoke `/agentic-engineering:sd-00-orchestrate`, `/agentic-engineering:sd-05-adversarial-review`, `/agentic-engineering:iterative-optimization`).
-- **Antigravity CLI:** copy or link `plugins/agentic-engineering/` to `~/.gemini/config/plugins/agentic-engineering` (or `.agents/plugins/agentic-engineering`).
-- **Codex:** register `plugins/agentic-engineering/` (uses `.codex-plugin/plugin.json` with `"skills": "./skills/"`).
+- Claude Code: `claude plugin marketplace add prucsakos/claude-code-tools` then `claude plugin install agentic-engineering@prucsakos-tools` (invoke `/agentic-engineering:sd-00-orchestrate`, `/agentic-engineering:sd-05-adversarial-review`, `/agentic-engineering:iterative-optimization`).
+- Antigravity CLI: copy or link `plugins/agentic-engineering/` to `~/.gemini/config/plugins/agentic-engineering` (or `.agents/plugins/agentic-engineering`).
+- Codex: register `plugins/agentic-engineering/` (uses `.codex-plugin/plugin.json` with `"skills": "./skills/"`).
 
 **`iterative-optimization` mid-run controls, footprint, and self-checks**
 

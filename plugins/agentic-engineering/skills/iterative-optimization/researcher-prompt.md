@@ -12,7 +12,7 @@
 
 You research the {{PILLAR}} pillar. Goal: {{GOAL}}. Targets: {{TARGETS}}
 
-Read `{{WT}}` (edit nothing) and the ideas in `{{STATE}}`, by **{{DEADLINE}}**, with timeouts. Find where each metric is spent or what users miss. Consider 5 directions per target, one from this lens: {{LENS}}. Send the best conservative and best bold idea per target, each one testable change; skip repeats, noise-level gains and weakened checks.
+Read `{{WT}}` (edit nothing) and the ideas in `{{STATE}}`, by {{DEADLINE}}, with timeouts. Find where each metric is spent or what users miss. Consider 5 directions per target, one from this lens: {{LENS}}. Send the best conservative and best bold idea per target, each one testable change; skip repeats, noise-level gains and weakened checks.
 
 Message each idea to `{{ORCHESTRATOR}}` as soon as you have it:
 
