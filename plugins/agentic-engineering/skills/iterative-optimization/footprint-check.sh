@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Self-test of footprint.sh: seeds run leftovers into a temp repo and checks its header contract.
+# Self-test of footprint.sh. Usage: bash footprint-check.sh [footprint.sh to test]
 # Prints one "FAIL: <assertion>: expected .. got .." line per broken assertion and exits 1, or
-# "OK (<n> assertions)" and exits 0.   Usage: bash footprint-check.sh [footprint.sh to test]
+# "OK (<n> assertions)" and exits 0.
 set -u
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -24,17 +24,16 @@ check() {
   fi
 }
 
-# new_repo <dir>: a repo with one commit; prints its top level, which RUN_DIR derives from.
+# Prints the repo's top level, which RUN_DIR derives from.
 new_repo() {
   git init -q "$1" && git -C "$1" commit -q --allow-empty -m init && git -C "$1" rev-parse --show-toplevel
 }
 
-# footprint <repo>: its output with CRs dropped, for Windows Git Bash.
+# CRs dropped for Windows Git Bash.
 footprint() {
   bash "$footprint" "$1" | tr -d '\r'
 }
 
-# refs_and_worktrees <repo>: everything footprint.sh must leave unchanged.
 refs_and_worktrees() {
   git -C "$1" for-each-ref
   git -C "$1" worktree list --porcelain
@@ -58,7 +57,7 @@ before=$(refs_and_worktrees "$repo")
 out=$(footprint "$repo")
 after=$(refs_and_worktrees "$repo")
 
-# (a) One line per leftover; the two trailer commits are counted once under their run id.
+# One line per leftover; the two trailer commits are counted once under their run id.
 count_lines() {
   printf '%s\n' "$out" | grep -c -e "$1"
 }
@@ -70,21 +69,17 @@ check "shots branch listed as screenshots" "1 1" "$(count_lines "^branch optimiz
 check "Optimize-Run count listed" 1 "$(count_lines "Optimize-Run: $stamp (2 ")"
 check "RUN_DIR listed" 1 "$(count_lines '^RUN_DIR .*\.optimize ')"
 
-# (b) The run branch's local delete and every remote delete are commented out; opt/1's is not.
 check "optimize/$stamp delete commented out" 1 "$(count_lines "^branch optimize/$stamp .* #.*branch -D")"
 pushes=$(count_lines 'push --delete')
 check "every push --delete commented out" "$pushes" "$(count_lines ' #.*push --delete')"
 check "opt/1 delete not commented out" "1 0" "$(count_lines '^branch opt/1 .*branch -D') $(count_lines '^branch opt/1 .*#')"
 check "local shots delete not commented out" 0 "$(count_lines "^branch optimize/$stamp-shots .*#")"
 
-# (c) A branch name holding a shell metacharacter is quoted in its command.
 semicolon_line=$(printf '%s\n' "$out" | grep -F 'branch opt/a;b')
 check "opt/a;b quoted" "-- $(printf %q 'opt/a;b')" "-- ${semicolon_line##* -- }"
 
-# (d) Read-only: refs and worktrees are the same before and after.
 check "refs and worktrees unchanged" "$before" "$after"
 
-# (e) A repo without leftovers.
 clean=$(new_repo "$scratch/clean")
 check "clean repo" "nothing left" "$(footprint "$clean")"
 

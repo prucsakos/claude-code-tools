@@ -24,6 +24,11 @@ invalid() {
   exit 2
 }
 
+fail() {
+  echo "FAIL ${names[i]}: $1" >&2
+  exit "$2"
+}
+
 # awk_true <condition on x> <x>: compares decimals, which bash arithmetic cannot.
 awk_true() {
   awk -v x="$2" "BEGIN { x += 0; exit !($1) }"
@@ -39,40 +44,29 @@ while IFS= read -r line || [ -n "$line" ]; do
   IFS=$'\t' read -r name direction floor weight base command <<<"$line"
   [ -n "$command" ] || invalid "$name: expected 6 tab-separated fields: name direction floor weight base command"
   case $direction in lower | higher) ;; *) invalid "$name: direction is '$direction', not lower or higher" ;; esac
-  [[ $floor =~ ^$number$ ]] || invalid "$name: floor '$floor' is not a number"
-  [[ $weight =~ ^$number$ ]] || invalid "$name: weight '$weight' is not a number"
-  [[ $base =~ ^$number$ ]] || invalid "$name: base '$base' is not a number"
+  for field in floor weight base; do
+    [[ ${!field} =~ ^$number$ ]] || invalid "$name: $field '${!field}' is not a number"
+  done
   awk_true 'x > 0' "$floor" || invalid "$name: floor is $floor, must be above 0"
   awk_true 'x <= 0.5' "$weight" || invalid "$name: weight is $weight, must be at most 0.5"
   names+=("$name") directions+=("$direction") floors+=("$floor")
   weights+=("$weight") bases+=("$base") commands+=("$command")
 done <"$1"
 
-weighted=$(printf '%s\n' "${weights[@]}" | awk '$1 > 0 { n++ } END { print n + 0 }')
+read -r weighted weight_sum < <(printf '%s\n' "${weights[@]}" \
+  | awk '{ s += $1 } $1 > 0 { n++ } END { print n + 0, s }')
 [ "$weighted" -ge 2 ] || invalid "the spec has $weighted weighted component(s), needs at least 2"
-weight_sum=$(printf '%s\n' "${weights[@]}" | awk '{ s += $1 } END { print s }')
 awk_true 'x >= 0.999 && x <= 1.001' "$weight_sum" || invalid "weights sum to $weight_sum, not 1"
 
 rows=
 for i in "${!names[@]}"; do
-  out=$(bash -c "${commands[i]}")
-  code=$?
-  if [ "$code" -ne 0 ]; then
-    echo "FAIL ${names[i]}: command exited $code" >&2
-    exit 1
-  fi
+  out=$(bash -c "${commands[i]}") || fail "command exited $?" 1
   value=$(printf '%s\n' "$out" | grep -Eo -- "$number" | tail -n 1)
-  if [ -z "$value" ]; then
-    echo "FAIL ${names[i]}: command printed no number on stdout" >&2
-    exit 1
-  fi
+  [ -n "$value" ] || fail "command printed no number on stdout" 1
   echo "${names[i]}=$value"
   if awk_true 'x == 0' "${weights[i]}"; then
     if [ "${directions[i]}" = lower ]; then beyond="x > ${bases[i]}"; else beyond="x < ${bases[i]}"; fi
-    if awk_true "$beyond" "$value"; then
-      echo "FAIL ${names[i]}: $value beyond limit ${bases[i]}" >&2
-      exit 3
-    fi
+    awk_true "$beyond" "$value" && fail "$value beyond limit ${bases[i]}" 3
   fi
   rows+="${directions[i]} ${floors[i]} ${weights[i]} ${bases[i]} $value"$'\n'
 done

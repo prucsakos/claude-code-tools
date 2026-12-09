@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Runs a command several times and prints one value per run: its wall seconds (time) or the
-# last number on its stdout (stdout). A run over <timeout_s> prints TIMEOUT and ends the
+# Runs <command> <runs> times in <workdir> and prints one value per run: its wall seconds (time)
+# or the last number on its stdout (stdout). A run over <timeout_s> prints TIMEOUT and ends the
 # measurement; a non-zero exit prints "FAIL <code>". With a lockdir, only one measurement on
-# the machine runs at a time, so parallel experimenters do not slow each other down.
+# the machine runs at a time.
 set -u
 
 if [ $# -ne 6 ]; then
   echo "usage: bash measure.sh <workdir> <runs> <timeout_s> <time|stdout> <lockdir|none> <command>" >&2
   exit 2
 fi
-workdir=$1 runs=$2 limit=$3 mode=$4 lockdir=$5 cmd=$6
+runs=$2 limit=$3 mode=$4 lock=$5 cmd=$6
 
-cd "$workdir" || exit 2
+cd "$1" || exit 2
 for _ in $(seq "$runs"); do
-  if [ "$lockdir" != none ]; then
-    until mkdir "$lockdir" 2>/dev/null; do
+  if [ "$lock" != none ]; then
+    until mkdir "$lock" 2>/dev/null; do
       # No holder keeps the lock longer than one run's timeout: an older lock is stale.
-      age=$(($(date +%s) - $(stat -c %Y "$lockdir" 2>/dev/null || date +%s)))
-      if [ "$age" -gt $((limit + 30)) ]; then rm -rf "$lockdir"; fi
+      age=$(($(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || date +%s)))
+      if [ "$age" -gt $((limit + 30)) ]; then rm -rf "$lock"; fi
       sleep 1
     done
   fi
@@ -25,7 +25,7 @@ for _ in $(seq "$runs"); do
   out=$(timeout "$limit" bash -c "$cmd" 2>/dev/null)
   code=$?
   end=$(date +%s.%N)
-  if [ "$lockdir" != none ]; then rm -rf "$lockdir"; fi
+  if [ "$lock" != none ]; then rm -rf "$lock"; fi
 
   if [ "$code" -eq 124 ]; then echo TIMEOUT; break; fi
   if [ "$code" -ne 0 ]; then echo "FAIL $code"; continue; fi
