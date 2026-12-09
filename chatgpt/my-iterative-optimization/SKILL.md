@@ -8,7 +8,7 @@ metadata:
 
 # Iterative Optimization — ChatGPT fork
 
-This is a **fork**, adapted from prucsakos's Claude Code skill. The original remains in `skills/my-iterative-optimization/`. See [FORK.md](FORK.md) for the pinned source and the changes made for ChatGPT.
+This is a fork, adapted from prucsakos's Claude Code skill. The original remains in `skills/my-iterative-optimization/`. See [FORK.md](FORK.md) for the pinned source and the changes made for ChatGPT.
 
 Run experiments against a baseline, accept changes on evidence, integrate them in batches, and check for regressions across all selected targets. Continue within the user's scope and budget until stopped, the work is exhausted, or the host cannot continue.
 
@@ -16,12 +16,12 @@ Run experiments against a baseline, accept changes on evidence, integrate them i
 
 Inspect the actual tools before promising a run:
 
-- **Execution:** a writable git checkout, git, Python 3.9+ and a shell that can run the project's checks. A read-only GitHub connection alone cannot run benchmarks or create worktrees. Without execution access, inspect the available source and provide a concrete experiment plan or patch, marking every unrun check and measurement as unverified. State the missing capability once.
-- **Delegation:** use the host's real worker, messaging, waiting and cancellation tools when available. In Codex, use its available collaboration tools. Do not assume Claude's Agent/SendMessage/TaskStop tools or a particular model exist. Use the current/default model unless the user specifies one.
-- **Concurrency:** profiles express requested experimenter capacity, not permission to exceed host limits. Report the effective capacity. Schedule researchers and the integrator within the same host limit; release/reserve a slot for integration. Queue and rotate pillars when they outnumber available slots. Recompute measurement budgets for the actual allocation.
-- **Sequential fallback:** without delegation, perform the researcher, experimenter and integrator roles in order, with one isolated experiment at a time. Explain this once. The same measurement, acceptance and integration rules apply; parallel runs must never be simulated in prose.
-- **Continuation:** use actual completion events or bounded host waits while work runs. Check deadlines and user messages between waits; give meaningful progress at least once a minute while active. Do not end the turn expecting a future wake-up unless the host explicitly supports it. If the host must yield, checkpoint STATE and report what has stopped or is still running; never imply that a plain chat will keep working unattended.
-- **Deadlines:** keep full timestamps with time zone and real process handles. A tool's wait/yield interval is not a process timeout. Use enforceable command timeouts and the bundled runner for measurements. Do not invent timeout parameters. See [workflow.md](references/workflow.md#deadlines-and-events).
+- Execution: a writable git checkout, git, Python 3.9+ and a shell that can run the project's checks. A read-only GitHub connection alone cannot run benchmarks or create worktrees. Without execution access, inspect the available source and provide a concrete experiment plan or patch, marking every unrun check and measurement as unverified. State the missing capability once.
+- Delegation: use the host's real worker, messaging, waiting and cancellation tools when available. In Codex, use its available collaboration tools. Do not assume Claude's Agent/SendMessage/TaskStop tools or a particular model exist. Use the current/default model unless the user specifies one.
+- Concurrency: profiles express requested experimenter capacity, not permission to exceed host limits. Report the effective capacity. Schedule researchers and the integrator within the same host limit; release/reserve a slot for integration. Queue and rotate pillars when they outnumber available slots. Recompute measurement budgets for the actual allocation.
+- Sequential fallback: without delegation, perform the researcher, experimenter and integrator roles in order, with one isolated experiment at a time. Explain this once. The same measurement, acceptance and integration rules apply; parallel runs must never be simulated in prose.
+- Continuation: use actual completion events or bounded host waits while work runs. Check deadlines and user messages between waits; give meaningful progress at least once a minute while active. Do not end the turn expecting a future wake-up unless the host explicitly supports it. If the host must yield, checkpoint STATE and report what has stopped or is still running; never imply that a plain chat will keep working unattended.
+- Deadlines: keep full timestamps with time zone and real process handles. A tool's wait/yield interval is not a process timeout. Use enforceable command timeouts and the bundled runner for measurements. Do not invent timeout parameters. See [workflow.md](references/workflow.md#deadlines-and-events).
 
 ## Roles and resources
 
@@ -46,12 +46,12 @@ Fill every template placeholder with actual values, retain only the relevant kin
 
 Take a short read-only look at the repo to identify its checks, build tools and potential measurement commands. Reuse the user's existing choices and authorization; do not ask questions they have answered.
 
-A **pillar** is an area of work. Groups are Product (Performance, UX, UI, Features), Reach (Accessibility, SEO, i18n), Engineering (Quality, DX, OX/operator experience, Security), and Code health (Code hygiene, Dependency health, Documentation). The user may name custom pillars or targets.
+A pillar is an area of work. Groups are Product (Performance, UX, UI, Features), Reach (Accessibility, SEO, i18n), Engineering (Quality, DX, OX/operator experience, Security), and Code health (Code hygiene, Dependency health, Documentation). The user may name custom pillars or targets.
 
 Each target is a track of one kind:
 
-- **optimize:** one metric with a unit, direction, command, measurement mode, lock and repetitions. Accept on measured gain beyond noise.
-- **build:** one feature/design or independently useful increment, with acceptance criteria fixed before dispatch. Accept on evidence for every criterion, including screenshots for UI.
+- optimize: one metric with a unit, direction, command, measurement mode, lock and repetitions. Accept on measured gain beyond noise.
+- build: one feature/design or independently useful increment, with acceptance criteria fixed before dispatch. Accept on evidence for every criterion, including screenshots for UI.
 
 Infer an explicit goal's pillar/target: "make it faster" selects Performance: Speed; "faster builds" selects DX: Build time. If the goal is broad, offer the pillar groups and then any unresolved targets in a compact form. Use the available question tool or ordinary chat; do not assume multiselect support, a four-question limit, or an automatically added Other option. Keep custom choices possible. Never silently replace an unmeasurable requested goal: propose a proxy/harness, or explain that it remains blocked.
 
@@ -69,21 +69,19 @@ Profiles set only these values. Respect explicit overrides and actual host capac
 
 Collect all remaining inputs together, with proposed defaults:
 
-| Input | Value to establish |
-|---|---|
-| Goal and scope | User's words, selected pillars/targets and optimize/build kind |
-| Profile, mode, allocation | Requested N, effective experimenters and researchers under host limits |
-| REPO, MAIN | Checkout and current branch; with PR enabled, original branch is BASE and MAIN is a new `optimize/<timestamp>` run branch |
-| Each optimize target | Metric, unit, direction; MEASURE_CMD; `time` or `stdout`; lock setting |
-| Each build target | User's items or researched items; acceptance criteria per item; cap for researched items (default 5) |
-| CORRECT_CMD | Required, direct correctness checks and full applicable test suite, not a changeable build wrapper; preserve existing behavior without freezing what the requested build intentionally changes |
-| SETUP_CMD | Fresh-worktree dependencies/data preparation; default none |
-| EVIDENCE_CMD | UI only: start the app from the worktree, capture relevant phone/desktop screens into an explicit external output directory, print screenshot count, and clean up the server |
-| Budgets | T_TEST per measurement run and T_ITER per whole experiment, default `5m;10m`; any user-specified total time, cost or iteration limit |
-| Baseline | Measure current MAIN even if the user supplied an expected number; show both |
-| Publishing | Default off unless the request already authorizes pushing/creating a PR and the available remote/authentication supports it; name REMOTE, BASE and run branch when enabled |
+- Goal and scope: User's words, selected pillars/targets and optimize/build kind
+- Profile, mode, allocation: Requested N, effective experimenters and researchers under host limits
+- REPO, MAIN: Checkout and current branch; with PR enabled, original branch is BASE and MAIN is a new `optimize/<timestamp>` run branch
+- Each optimize target: Metric, unit, direction; MEASURE_CMD; `time` or `stdout`; lock setting
+- Each build target: User's items or researched items; acceptance criteria per item; cap for researched items (default 5)
+- CORRECT_CMD: Required, direct correctness checks and full applicable test suite, not a changeable build wrapper; preserve existing behavior without freezing what the requested build intentionally changes
+- SETUP_CMD: Fresh-worktree dependencies/data preparation; default none
+- EVIDENCE_CMD (UI only): start the app from the worktree, capture relevant phone/desktop screens into an explicit external output directory, print screenshot count, and clean up the server
+- Budgets: T_TEST per measurement run and T_ITER per whole experiment, default `5m;10m`; any user-specified total time, cost or iteration limit
+- Baseline: Measure current MAIN even if the user supplied an expected number; show both
+- Publishing: Default off unless the request already authorizes pushing/creating a PR and the available remote/authentication supports it; name REMOTE, BASE and run branch when enabled
 
-Time metrics default to locking. Other metrics lock when ports, files, a GPU, rate limits or parallel load would distort them. All locked measurements, profiles and UI captures use the same `RUN_DIR/measure.lock` **file**.
+Time metrics default to locking. Other metrics lock when ports, files, a GPU, rate limits or parallel load would distort them. All locked measurements, profiles and UI captures use the same `RUN_DIR/measure.lock` file.
 
 Show one setup table with target-specific choices and the shared inputs below it. Ask once for unresolved material choices and confirmation of the concrete setup; say this is the skill's setup gate. Do not request another approval when the user has already authorized these exact choices. Do not create RUN_DIR/worktrees or run setup/benchmarks before the setup is authorized. Respect an actual review gate without treating elapsed time as approval.
 
@@ -109,7 +107,7 @@ For optimize ideas, weigh gain against both sides' spread, diff risk and other s
 
 Batch accepted ideas when that gets useful improvements into MAIN sooner: early for a large gain, a changed hot spot or the next waiting increment; combine small changes when appropriate. Always integrate waiting accepted items when experiments and queue are otherwise empty. In review mode, present ids, targets, evidence, measured gains/baselines, diff sizes and recent rejections, and hold the batch until approved. Continue independent work through real asynchronous tools if possible.
 
-Only the integrator applies a batch, checking each cherry-pick and the complete batch, then fast-forwarding MAIN. Never force, reset or rebase MAIN. After integration, measure **every optimize target**, run CORRECT_CMD and refresh UI evidence. A regression beyond noise on **any** target, or failed correctness, starts attribution and a revert batch. See [workflow.md](references/workflow.md#integration-and-regressions) for conflict handling, stale results, rollback and publication.
+Only the integrator applies a batch, checking each cherry-pick and the complete batch, then fast-forwarding MAIN. Never force, reset or rebase MAIN. After integration, measure every optimize target, run CORRECT_CMD and refresh UI evidence. A regression beyond noise on any target, or failed correctness, starts attribution and a revert batch. See [workflow.md](references/workflow.md#integration-and-regressions) for conflict handling, stale results, rollback and publication.
 
 Queue the next increment only after its predecessor reaches MAIN. After a successful baseline change, clear research exhaustion and retest noise-rejected ideas and previously unsplittable timeouts once per new baseline. Do not cycle forever on the same failed idea.
 

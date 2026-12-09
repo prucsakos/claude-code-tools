@@ -1,6 +1,6 @@
 # Execution details
 
-Read this before executing a run. It complements SKILL.md; it does not grant extra authorization.
+Read this before executing a run. It complements SKILL.md and grants no extra authorization.
 
 ## Setup and measurement budgets
 
@@ -18,11 +18,11 @@ All baseline/candidate measurements, resource-intensive profiles and UI captures
 python /absolute/skill/scripts/measure.py WORKDIR RUNS TIMEOUT_SECONDS MODE LOCKFILE COMMAND [--shell SHELL] [--lock-timeout SECONDS]
 ```
 
-Resolve the actual Python executable (`python`, `python3` or equivalent). MODE is `time` (wall seconds) or `stdout` (last finite numeric value). SHELL is `auto`, `bash`, `sh`, `powershell`, `pwsh` or `cmd`; select and record it once for the run. Auto uses PowerShell on Windows and sh on POSIX. Shell selection and setup must match the project's commands. The whole COMMAND is intentional shell code, passed as **one argument** to the runner; quote paths and arguments for both the outer and selected inner shell. Prefer a small external harness file over complex nested quoting. Never interpolate untrusted text into commands.
+Resolve the actual Python executable (`python`, `python3` or equivalent). MODE is `time` (wall seconds) or `stdout` (last finite numeric value). SHELL is `auto`, `bash`, `sh`, `powershell`, `pwsh` or `cmd`; select and record it once for the run. Auto uses PowerShell on Windows and sh on POSIX. Shell selection and setup must match the project's commands. The whole COMMAND is intentional shell code, passed as one argument to the runner; quote paths and arguments for both the outer and selected inner shell. Prefer a small external harness file over complex nested quoting. Never interpolate untrusted text into commands.
 
 The runner prints one number per successful run. `TIMEOUT`, `LOCK_TIMEOUT`, `FAIL <exit>` or `FAIL no-number` is failure, never a metric. Failure stops repetitions and returns nonzero. Diagnostics remain on stderr. The measurement timeout covers each command; lock acquisition has its own bounded timeout. Supply `--lock-timeout` from the remaining iteration budget, leaving room for R runs, correctness and the final report. The runner serializes commands with an OS advisory lock and does not delete the shared lock file. A file remaining on disk is not proof that the lock is held.
 
-`stdout` metrics must print the intended scalar last, without trailing unrelated numbers. For count tools that normally exit nonzero on findings, use a harness that parses their structured output, distinguishes findings from execution/parse errors, prints the count and exits 0 **only after a successful scan**. Do not mask failures with a blanket `|| true`, unchecked pipeline or an unconditional counter exit. Keep benchmark input and correctness references fixed outside candidate worktrees.
+`stdout` metrics must print the intended scalar last, without trailing unrelated numbers. For count tools that normally exit nonzero on findings, use a harness that parses their structured output, distinguishes findings from execution/parse errors, prints the count and exits 0 only after a successful scan. Do not mask failures with a blanket `|| true`, unchecked pipeline or an unconditional counter exit. Keep benchmark input and correctness references fixed outside candidate worktrees.
 
 Run CORRECT_CMD in the measurement checkout before B0; it must pass. Measure each optimize target three times for B0, recording values, median, spread and elapsed runtime. In stdout mode, time the complete call and divide by its run count for a conservative runtime estimate. If UI targets exist, run EVIDENCE_CMD once through the runner (`stdout`, shared lock), inspect the images and record capture time `ev`. EVIDENCE_CMD must clean up its app/server, including on failure. A screenshot count alone is insufficient evidence.
 
@@ -50,7 +50,7 @@ A researcher uses its detached checkout, current baseline and history. Refresh t
 
 Relative expected gain is `expected improvement / base value`; build value and confidence use high=1, medium=0.6, low=0.3. Handle a zero baseline with an explicit absolute improvement or consider that target satisfied; do not divide by zero. Deduplicate ideas across pillars, including differently worded changes to the same code for the same gain.
 
-Do not split an idea merely because a researcher predicts a long task. Split an actual timeout into independently useful, testable increments; queue the first and record later increments. If an authorized finite user item is clearly larger than T_ITER during setup, propose its increments before dispatch. A successor enters the queue only when its predecessor reaches MAIN.
+Do not split an idea because a researcher predicts a long task. Split an actual timeout into independently useful, testable increments; queue the first and record later increments. If an authorized finite user item is clearly larger than T_ITER during setup, propose its increments before dispatch. A successor enters the queue only when its predecessor reaches MAIN.
 
 ## Deadlines and events
 
@@ -74,7 +74,7 @@ Before fast-forward, verify REPO still has MAIN checked out, is clean and can fa
 
 Refresh the detached measuring checkout to MAIN and rerun SETUP_CMD. Measure every optimize target into Bk (three repetitions if all target measurements fit T_ITER; otherwise the target's R), run CORRECT_CMD and refresh/inspect UI evidence. Never publish a claimed successful batch before these checks.
 
-If any optimize target is worse beyond noise, attribute the regression by measuring the batch's commits in the measuring checkout. If correctness fails, use the failing checks to identify the cause. Revert offending commits newest first through an integrator revert batch, preserving dependent behavior and checking correctness. Remeasure **all** targets after the revert too; the recovered state becomes the next baseline. Requeue affected ideas as retest with the regression reason. If attribution or reverting is blocked, stop further integration, retain the evidence and clearly report the unresolved MAIN regression.
+If any optimize target is worse beyond noise, attribute the regression by measuring the batch's commits in the measuring checkout. If correctness fails, use the failing checks to identify the cause. Revert offending commits newest first through an integrator revert batch, preserving dependent behavior and checking correctness. Remeasure all targets after the revert too; the recovered state becomes the next baseline. Requeue affected ideas as retest with the regression reason. If attribution or reverting is blocked, stop further integration, retain the evidence and clearly report the unresolved MAIN regression.
 
 If combined gain is less than the product of item ratios, note overlapping gains; only a real regression requires reversal. A build target is done when its finite list or authorized cap is reached. After a changed valid MAIN baseline, clear exhausted research and reconsider within-noise ideas and unsplittable timeouts once per new baseline, with a distinct retest record.
 

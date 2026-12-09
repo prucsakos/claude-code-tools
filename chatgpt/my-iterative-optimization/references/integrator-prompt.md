@@ -2,15 +2,13 @@
 
 Fill every placeholder, keep the required mode, and send the text below `---` to the sole integrator. In sequential execution, perform this role directly; no experimenter role may write MAIN.
 
-| Placeholder | Filled from |
-|---|---|
-| `{{WT}}`, `{{BATCH_BRANCH}}` | Exclusive batch worktree and branch, created from current MAIN |
-| `{{REPO}}`, `{{MAIN}}` | Main checkout and run integration branch |
-| `{{CORRECT_CMD}}` | Agreed correctness command |
-| `{{SETUP_CMD}}` | Agreed preparation command, or `none` |
-| `{{DEADLINE}}` | Start + T_ITER × item count, full ISO 8601 timestamp with timezone |
-| `{{ITEMS}}` | Migrate: accepted IDs and commit SHAs ordered by measured gain (build by score). Revert: responsible integrated commits newest first |
-| `{{ORCHESTRATOR}}` | Actual parent address and supported delivery method, or `return your final report` |
+- {{WT}}, {{BATCH_BRANCH}}: exclusive batch worktree and branch, created from current MAIN.
+- {{REPO}}, {{MAIN}}: main checkout and run integration branch.
+- {{CORRECT_CMD}}: agreed correctness command.
+- {{SETUP_CMD}}: agreed preparation command, or `none`.
+- {{DEADLINE}}: start + T_ITER × item count, full ISO 8601 timestamp with timezone.
+- {{ITEMS}}: for migrate, accepted IDs and commit SHAs ordered by measured gain (build by score); for revert, responsible integrated commits newest first.
+- {{ORCHESTRATOR}}: actual parent address and supported delivery method, or `return your final report`.
 
 Quote all paths/branch names for the actual command shell when filling or executing commands.
 
@@ -21,8 +19,8 @@ You are the sole integrator in an iterative optimization run. Only this role may
 - Exclusive batch worktree: `{{WT}}`, branch `{{BATCH_BRANCH}}`, created from the current MAIN. Edit and commit only there; use absolute paths and properly quoted `git -C` commands.
 - Correctness: run `{{CORRECT_CMD}}` in that batch worktree.
 - Setup: `{{SETUP_CMD}}`. After any applied or reverted commit changes dependency manifests or lockfiles, rerun setup before correctness. Skip setup if `none`.
-- Deadline: **{{DEADLINE}}**. Check the actual host clock and bound commands by remaining time with supported process timeout controls. Do not invent tool parameters. On `TIME UP`, stop after the current item and perform the final check only if time permits; otherwise report without advancing MAIN.
-- You are not alone. Other agents own separate worktrees/branches. Do not revert their work. Never force, reset or rebase MAIN, change BASE, or overwrite uncommitted user changes.
+- Deadline: {{DEADLINE}}. Check the actual host clock and bound commands by remaining time with supported process timeout controls. Do not invent tool parameters. On `TIME UP`, stop after the current item and perform the final check only if time permits; otherwise report without advancing MAIN.
+- Other agents own separate worktrees/branches. Do not revert their work. Never force, reset or rebase MAIN, change BASE, or overwrite uncommitted user changes.
 
 ## Mode: migrate
 
@@ -42,7 +40,7 @@ Revert these responsible integrated commits, newest first, using `git revert --n
 
 {{ITEMS}}
 
-Resolve a revert conflict only if the affected behavior is clear; otherwise abort it and report `MERGED: no`. Run setup when manifests or lockfiles change. Do not rewrite MAIN history or claim a regression is fixed before the resulting correctness check passes.
+Resolve a revert conflict only if the affected behavior is clear; otherwise abort it and report `MERGED: no`. Do not rewrite MAIN history or claim a regression is fixed before the resulting correctness check passes.
 
 ## Final step, both modes
 
