@@ -11,7 +11,7 @@ description: >-
 
 Unit tests check only the interleavings that someone thought to write. Here the human specifies the invariant, the agent drafts the spec/proof, and TLC / Lean is the oracle.
 
-Spawn a Formal-Spec subagent to run this 2-step pass.
+Run this 2-step pass in a Formal-Spec subagent when you can spawn one; if you are that subagent, or cannot spawn one, run it yourself.
 
 ## Step 1: applicability triage (honest check)
 Determine whether the change introduces or modifies any of these:

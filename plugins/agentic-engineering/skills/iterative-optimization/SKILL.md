@@ -91,4 +91,4 @@ Event line: `<hh:mm> #<id> <Target> <event> (<title>): <result vs its base>`. Fu
 
 ## 5. State and stop
 
-STATE is the source of truth (config, baselines, every idea with its status, branch and decision); re-read it after a context summary. On stop: stop agents and timers, remove the worktrees, keep the run branch and accepted unmerged branches, update the PR, and print a final report that ends with the "Left on disk" output of `footprint.sh`. Write, but never run, `RUN_DIR/cleanup-<stamp>.sh`.
+STATE is the source of truth (config, baselines, every idea with its status, branch and decision); re-read it after a context summary. On stop: stop agents and timers, remove the worktrees, keep the run branch and accepted unmerged branches, update the PR, and print a final report that ends with a "Left on disk" section: the output of `footprint.sh`. Write, but never run, `RUN_DIR/cleanup-<stamp>.sh`.

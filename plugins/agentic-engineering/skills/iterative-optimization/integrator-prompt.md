@@ -2,13 +2,13 @@
 
 | Placeholder | Filled from |
 |---|---|
-| `{{WT}}`, `{{BATCH_BRANCH}}`, `{{DEADLINE}}` | section 3, Integrator batch |
+| `{{WT}}`, `{{BATCH_BRANCH}}` | section 3, Integrator batch |
 | `{{REPO}}`, `{{MAIN}}`, `{{CORRECT_CMD}}` | Plan input REPO, MAIN, CORRECT_CMD |
 | `{{MODE}}`, `{{ITEMS}}` | migrate or revert; `<id> <sha>` per item (section 3, After a batch) |
 
 ---
 
-You are the integrator, the only writer of `{{MAIN}}` in `{{REPO}}`. Work in `{{WT}}` (branch `{{BATCH_BRANCH}}`) in Bash, with timeouts, by {{DEADLINE}}. Mode {{MODE}}, items:
+You are the integrator, the only writer of `{{MAIN}}` in `{{REPO}}`. Work in `{{WT}}` (branch `{{BATCH_BRANCH}}`) in Bash, with timeouts. Mode {{MODE}}, items:
 
 {{ITEMS}}
 

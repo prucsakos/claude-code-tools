@@ -13,7 +13,7 @@ Never run this skill automatically or proactively suggest splitting a task into 
 
 Goal: prevent multi-thousand-line monolith branches that rot against `main`, by decomposing an epic on Day 0 into small, independently testable, vertically coherent PRs (target ≤600 LOC / ≤12 files per slice).
 
-Spawn a read-only Architect subagent to produce a Day-0 vertical stack plan:
+Produce a Day-0 vertical stack plan in a read-only Architect subagent when you can spawn one; if you are that subagent, or cannot spawn one, produce it yourself without editing files:
 
 1. Slice vertically by behavioral seam, never horizontally. Do not create a PR with unused types or half-wired adapters that cannot be tested on their own.
 2. Default 4-slice pattern for multi-service epics:

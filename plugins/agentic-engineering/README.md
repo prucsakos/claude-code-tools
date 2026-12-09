@@ -13,7 +13,7 @@ Cross-tool plugin (Antigravity CLI, Claude Code, Codex) bundling shared passive 
    - `sd-03-vertical-slice`: Opt-in only Day-0 stacked vertical PR plan
    - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant proof + 1:1 runtime mapping
    - `sd-05-adversarial-review`: Isolated worktree `Hunter → Skeptic → Mandatory Reproducer`
-   - `sd-06-verify-on-main`: Merge live `origin/main`, local lanes, hygiene audit, ≤1,500c PR summary (never merges)
+   - `sd-06-verify-on-main`: Merge live `origin/main`, local lanes, hygiene audit, short PR summary (never merges)
 3. Skill Set 2 · `iterative-optimization`, a continuous, parallel multi-pillar improvement engine:
    - Orchestrates per-pillar metric designers and researchers, `N` parallel experimenters in isolated git worktrees, and one batch integrator fast-forwarding a dedicated run branch (`optimize/<stamp>`) without touching `BASE`.
    - Supports three target kinds (`optimize` metrics & composite indices, `build` features/UI with tests & screenshots, and `judged` rubric work such as theses/research/fact-checks), strict time/spend budgets (`low`/`medium`/`high`), `auto` vs. `review` batch modes, mid-run steering (`status`, `set`, `idea`, `pause`, `resume`, `stop`, `stop now`), automatic regression reverts, and PR patch notes.
@@ -88,7 +88,7 @@ classDiagram
         <<sd-06-verify-on-main>>
         merges origin/main into the branch
         local CI lanes and diff hygiene audit
-        PR summary of at most 1500 characters
+        short PR summary
     }
     User "1" --> "1" Coordinator : task, confirmations
     Coordinator --> User : classification, PR for review, run report

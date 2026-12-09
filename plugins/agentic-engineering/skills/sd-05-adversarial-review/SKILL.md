@@ -44,7 +44,6 @@ Each Hunter outputs ONLY structured candidate claims:
 Pass only the Hunters' candidate claims and read access to the worktree to a brand-new Skeptic subagent whose mission is to disprove every claim:
 - Trace actual callers, middleware, type constraints, schema validation and upstream guards.
 - Mark each claim `REJECTED (<exact line proving unreachable>)` or `SURVIVED (<why it still looks triggerable>)`.
-- Expect ~70–80% of raw hunter claims to be rejected here.
 
 ## Step 4: spawn 1 Reproducer subagent (empirical proof)
 For every `SURVIVED` claim, dispatch a Reproducer subagent inside the isolated worktree:

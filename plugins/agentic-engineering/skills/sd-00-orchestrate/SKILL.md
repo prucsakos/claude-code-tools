@@ -16,9 +16,9 @@ You are the Coordinator of the Staged Delivery workflow. Classify the task, disp
 ## Non-Negotiable Rules
 1. NEVER merge. Do not run `gh pr merge`, do not enable auto-merge, and do not discuss or enforce merge policies. Merging is strictly a user-only action.
 2. Vertical slicing is opt-in ONLY. Never invoke `sd-03-vertical-slice` or split work into stacked PRs unless the user explicitly asks to slice vertically.
-3. Run all stages across all tiers (calibration mode, `run_all_stages_on_all_tiers: true`). Still classify every task as `T1–T4 Fix` or `T1–T4 Feature`, so that depth, diff budgets and hunter focus stay calibrated. Later, this flag can be toggled to skip heavy stages on T1/T2.
+3. Run all stages across all tiers (calibration mode). Still classify every task as `T1–T4 Fix` or `T1–T4 Feature`, so that depth, diff budgets and hunter focus stay calibrated.
 4. Use fresh subagents per stage. Isolate exploration, building, formal checking, adversarial hunting, skepticism, reproduction and final verification, so that confirmation bias cannot leak across stages. Use your runtime's subagent tool (for example `invoke_subagent`, `Agent` or parallel workers). If the current runtime has no subagent tool, execute each stage as an explicit separated pass with fresh file reads.
-5. Passive hygiene applies everywhere: root-cause only (no retries/sleeps), zero linter/type/test suppressions, prune dead code, negative behavioral tests, `--draft` PRs, local CI lanes, ≤1,500-char behavioral PR summary.
+5. Passive hygiene applies everywhere: root-cause only (no retries/sleeps), zero linter/type/test suppressions, prune dead code, negative behavioral tests, `--draft` PRs, local CI lanes, short behavioral PR summary.
 
 ## Step 0: Classify Task (Fix vs. Feature × Tier 1–4)
 
@@ -71,7 +71,7 @@ State one line at the top before launching Stage 1:
 
 ### Stage 6: Verify on Main & Handoff (`sd-06-verify-on-main`)
 - Read `../sd-06-verify-on-main/SKILL.md` and spawn a Verifier subagent.
-- The Verifier merges current `origin/main`, runs local CI lanes & targeted suites, audits the full diff for stray suppressions or band-aids, and drafts a ≤1,500-char plain-English behavioral PR summary.
+- The Verifier merges current `origin/main`, runs local CI lanes & targeted suites, audits the full diff for stray suppressions or band-aids, and drafts a short plain-English behavioral PR summary.
 - Stage 7 (Coordinator, Mandatory Run Report & Calibration Log): Before handing off, write a structured Orchestration Run Report detailing what actually happened in every stage and how each of the 6 thinking models contributed (see format below).
   - Persist the report without polluting `git status` or the PR diff: write it to the session artifact directory if available (for example `sd-run-report-<slug>.md`), OR to `<git-dir>/sd-reports/<YYYYMMDD-HHMM>-<slug>.md` (create the directory if needed). Never `git add` the report unless the user explicitly asks.
   - Surface the concise summary + file link in your final response.
@@ -95,10 +95,10 @@ Include this exact structure in the saved report (and present a concise version 
 | 01 · Pre-Flight | `sd-01-pre-flight` | 1 Scout | Passed / Blocked | Non-Goals set; legacy/bypass checks |
 | 02 · Measure & Prune | `sd-02-measure-and-prune` | 1 Bench/Prune | Bench / N/A + Prune | Baseline table or N/A; deleted `<symbols>` |
 | 03 · Vertical Slice | `sd-03-vertical-slice` | 0 (opt-in) / 1 | Skipped / Sliced | Only if user explicitly asked |
-| Build | (Passive `AGENTS.md`) | 1 Builder | Green | Files changed, negative tests added, `--draft` PR |
+| Build | (Passive `AGENTS.md`) | 1 Builder | Green / Failed | Files changed, negative tests added, `--draft` PR |
 | 04 · Formal Verify | `sd-04-formal-verify` | 1 Formal-Spec | Proved / N/A | TLC/Lean result or 3-line invariant check |
 | 05 · Adversarial | `sd-05-adversarial-review` | N Hunters + 1 Skeptic + 1 Repro | `N → M → K` confirmed | Confirmed P1/P2 reproducers fixed & committed as tests |
-| 06 · Verify on Main | `sd-06-verify-on-main` | 1 Verifier | Green on `<sha>` | Local lanes passed, 0 new suppressions, ≤1,500c PR summary |
+| 06 · Verify on Main | `sd-06-verify-on-main` | 1 Verifier | Green / Red on `<sha>` | Local lanes passed, 0 new suppressions, short PR summary |
 
 ## 2. Model Contribution Breakdown (How Each Model Helped)
 Rate each model's impact on THIS run (`High` / `Medium` / `Low` / `None`) with evidence:
@@ -107,7 +107,7 @@ Rate each model's impact on THIS run (`High` / `Medium` / `Low` / `None`) with e
 - **Model 2 · Measurement & Pruning (`sd-02-measure-and-prune` + passive prune):** `<Impact>` — <Real benchmark insight (or N/A) + exact dead/superseded code deleted or reused>.
 - **Model 3 · Root-Cause & Verify on Main (`sd-06-verify-on-main` + passive anti-band-aid):** `<Impact>` — <Causal fix vs band-aid avoided; any `origin/main` merge drift caught; PR summary length>.
 - **Model 4 · Spec Non-Goals, Zero Suppressions & Formal (`sd-01` + `sd-04` + passive hygiene):** `<Impact>` — <Scope creep prevented by Non-Goals; suppressions count (must be 0 unjustified); TLA+/Lean proof or invariant check>.
-- **Model 5 · Local CI Lanes & Vertical Ownership (passive lanes + opt-in `sd-03`):** `<Impact>` — <Local lanes run cleanly (0 `Lanes-Skipped`), 1st-push readiness; whether opt-in slicing was requested>.
+- **Model 5 · Local CI Lanes & Vertical Ownership (passive lanes + opt-in `sd-03`):** `<Impact>` — <Local lanes run cleanly (0 lanes skipped), 1st-push readiness; whether opt-in slicing was requested>.
 - **Model 6 · Pre-Flight Alignment & Behavioral Tests (`sd-01` + passive tests):** `<Impact>` — <Legacy/threat/priority risk checked upfront; negative behavioral tests added>.
 
 ## 3. Tier Calibration Note
