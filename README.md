@@ -164,6 +164,90 @@ Cross-tool plugin (**Antigravity CLI**, **Claude Code**, **Codex**) in [`plugins
    - Supports `optimize` (measurable metrics & composite pillar indices), `build` (features/UI with tests & screenshots), and `judged` (rubric-graded non-code repos such as theses, research, or fact-checking) across four pillar groups (Product, Reach, Engineering, Code health) or user-defined pillars.
    - Cross-tool across Antigravity CLI, Claude Code, and Codex, with sequential fallback when delegation is unavailable; requires a writable git repo and Bash (Git Bash on Windows).
 
+Staged Delivery agents (UML class diagram: a box is one role with its responsibilities, a filled diamond means "spawns and directs", a dashed arrow is what a role's output feeds; the Coordinator passes every result on):
+
+```mermaid
+classDiagram
+    direction TB
+    class User {
+        confirms the Pre-Flight summary
+        asks for vertical slicing, or not
+        reviews and merges the PR
+    }
+    class Coordinator {
+        <<main agent, sd-00-orchestrate>>
+        classifies the task as T1-T4 Fix or Feature
+        spawns one fresh subagent per stage
+        enforces the gate between stages
+        writes the run report
+        never merges
+    }
+    class Scout {
+        <<sd-01-pre-flight, read-only>>
+        Pre-Flight Gate and Non-Goals
+        flags a blocker before any code
+    }
+    class BenchmarkAndPrune {
+        <<sd-02-measure-and-prune>>
+        real before-measurement, or N/A
+        delete and reuse list
+    }
+    class Architect {
+        <<sd-03-vertical-slice, opt-in, read-only>>
+        Day-0 stack of vertical PR slices
+    }
+    class Builder {
+        <<Build stage>>
+        the only writer of production code
+        negative behavioral tests
+        opens the draft PR
+        fixes confirmed reproducers
+    }
+    class FormalSpec {
+        <<sd-04-formal-verify>>
+        TLA+ or Lean 4 proof, or 3-line invariant check
+        maps invariants to runtime tests
+    }
+    class Hunter {
+        <<sd-05-adversarial-review, read-only>>
+        one narrow lens each
+        candidate P1 and P2 claims
+    }
+    class Skeptic {
+        <<sd-05-adversarial-review>>
+        tries to disprove every claim
+    }
+    class Reproducer {
+        <<sd-05-adversarial-review>>
+        runnable reproducer per surviving claim
+    }
+    class Verifier {
+        <<sd-06-verify-on-main>>
+        merges origin/main into the branch
+        local CI lanes and diff hygiene audit
+        PR summary of at most 1500 characters
+    }
+    User "1" --> "1" Coordinator : task, confirmations
+    Coordinator --> User : classification, PR for review, run report
+    Coordinator "1" *-- "1" Scout : stage 1
+    Coordinator "1" *-- "1" BenchmarkAndPrune : stage 2
+    Coordinator "1" *-- "0..1" Architect : stage 2b
+    Coordinator "1" *-- "1" Builder : stage 3
+    Coordinator "1" *-- "1" FormalSpec : stage 4
+    Coordinator "1" *-- "2..*" Hunter : stage 5
+    Coordinator "1" *-- "1" Skeptic : stage 5
+    Coordinator "1" *-- "1" Reproducer : stage 5
+    Coordinator "1" *-- "1" Verifier : stage 6
+    Scout ..> Builder : gate and Non-Goals
+    BenchmarkAndPrune ..> Builder : baseline, delete list
+    FormalSpec ..> Builder : counterexample
+    Hunter ..> Skeptic : claims
+    Skeptic ..> Reproducer : surviving claims
+    Reproducer ..> Builder : confirmed reproducers
+```
+
+`iterative-optimization` agents:
+
 ```mermaid
 flowchart TD
     U["User"]

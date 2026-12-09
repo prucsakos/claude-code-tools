@@ -21,6 +21,157 @@ Cross-tool plugin (**Antigravity CLI**, **Claude Code**, **Codex**) bundling sha
    - Self-checks: run `bash plugins/agentic-engineering/skills/iterative-optimization/checks.sh` after editing any file in `skills/iterative-optimization/`.
    - Artifact audit: run `bash plugins/agentic-engineering/skills/iterative-optimization/footprint.sh <REPO>` to list run leftovers read-only.
 
+## Agent hierarchy and responsibilities
+
+Each diagram is a UML class diagram: a box is one agent role with its responsibilities, a filled diamond means "spawns and directs", a dashed arrow is what one role's output feeds, and the numbers say how many agents of a role exist at a time.
+
+### Staged Delivery (`sd-00-orchestrate` → `sd-06-verify-on-main`)
+
+The Coordinator passes every result on; no subagent talks to another directly.
+
+```mermaid
+classDiagram
+    direction TB
+    class User {
+        confirms the Pre-Flight summary
+        asks for vertical slicing, or not
+        reviews and merges the PR
+    }
+    class Coordinator {
+        <<main agent, sd-00-orchestrate>>
+        classifies the task as T1-T4 Fix or Feature
+        spawns one fresh subagent per stage
+        enforces the gate between stages
+        writes the run report
+        never merges
+    }
+    class Scout {
+        <<sd-01-pre-flight, read-only>>
+        Pre-Flight Gate and Non-Goals
+        flags a blocker before any code
+    }
+    class BenchmarkAndPrune {
+        <<sd-02-measure-and-prune>>
+        real before-measurement, or N/A
+        delete and reuse list
+    }
+    class Architect {
+        <<sd-03-vertical-slice, opt-in, read-only>>
+        Day-0 stack of vertical PR slices
+    }
+    class Builder {
+        <<Build stage>>
+        the only writer of production code
+        negative behavioral tests
+        opens the draft PR
+        fixes confirmed reproducers
+    }
+    class FormalSpec {
+        <<sd-04-formal-verify>>
+        TLA+ or Lean 4 proof, or 3-line invariant check
+        maps invariants to runtime tests
+    }
+    class Hunter {
+        <<sd-05-adversarial-review, read-only>>
+        one narrow lens each
+        candidate P1 and P2 claims
+    }
+    class Skeptic {
+        <<sd-05-adversarial-review>>
+        tries to disprove every claim
+    }
+    class Reproducer {
+        <<sd-05-adversarial-review>>
+        runnable reproducer per surviving claim
+    }
+    class Verifier {
+        <<sd-06-verify-on-main>>
+        merges origin/main into the branch
+        local CI lanes and diff hygiene audit
+        PR summary of at most 1500 characters
+    }
+    User "1" --> "1" Coordinator : task, confirmations
+    Coordinator --> User : classification, PR for review, run report
+    Coordinator "1" *-- "1" Scout : stage 1
+    Coordinator "1" *-- "1" BenchmarkAndPrune : stage 2
+    Coordinator "1" *-- "0..1" Architect : stage 2b
+    Coordinator "1" *-- "1" Builder : stage 3
+    Coordinator "1" *-- "1" FormalSpec : stage 4
+    Coordinator "1" *-- "2..*" Hunter : stage 5
+    Coordinator "1" *-- "1" Skeptic : stage 5
+    Coordinator "1" *-- "1" Reproducer : stage 5
+    Coordinator "1" *-- "1" Verifier : stage 6
+    Scout ..> Builder : gate and Non-Goals
+    BenchmarkAndPrune ..> Builder : baseline, delete list
+    FormalSpec ..> Builder : counterexample
+    Hunter ..> Skeptic : claims
+    Skeptic ..> Reproducer : surviving claims
+    Reproducer ..> Builder : confirmed reproducers
+```
+
+### `iterative-optimization`
+
+```mermaid
+classDiagram
+    direction TB
+    class User {
+        confirms the plan and the indexes
+        steers with status, set, idea, pause, resume, stop
+        approves each batch in review mode
+        merges the PR
+    }
+    class Orchestrator {
+        <<main agent>>
+        writes only RUN_DIR with STATE and harnesses
+        measures the baselines B0 and Bk
+        enforces the deadlines
+        accepts or rejects each idea
+        starts batches and reverts
+        pushes MAIN and updates the PR
+        never edits project code
+    }
+    class MetricDesigner {
+        <<subagent, read-only>>
+        designs the index of one pillar
+        re-designs an index that stopped moving
+    }
+    class Researcher {
+        <<subagent, read-only>>
+        reads its own checkout of MAIN
+        sends ideas for one pillar
+    }
+    class Experimenter {
+        <<subagent, fresh per idea>>
+        implements one idea
+        writes its own worktree and branch
+        measures or collects evidence
+        never judges its own result
+    }
+    class Integrator {
+        <<subagent>>
+        cherry-picks or reverts the batch items
+        runs CORRECT_CMD
+        the only writer of MAIN
+    }
+    class RunBranch {
+        <<MAIN, optimize/STAMP>>
+        holds the result
+        head of the pull request
+    }
+    User "1" --> "1" Orchestrator : plan ok, commands
+    Orchestrator --> User : event lines, reports, PR
+    Orchestrator "1" *-- "0..1 per pillar" MetricDesigner : spawns
+    Orchestrator "1" *-- "0..1 per pillar" Researcher : spawns
+    Orchestrator "1" *-- "0..N" Experimenter : spawns
+    Orchestrator "1" *-- "0..1" Integrator : spawns
+    MetricDesigner ..> Orchestrator : index spec
+    Researcher ..> Orchestrator : ideas
+    Experimenter ..> Orchestrator : report
+    Integrator ..> Orchestrator : MERGED yes or no
+    Integrator --> RunBranch : fast-forwards
+    Orchestrator --> RunBranch : measures, pushes
+```
+
 ## Compatibility & Install
 
 | Host | Install | Invocation |
