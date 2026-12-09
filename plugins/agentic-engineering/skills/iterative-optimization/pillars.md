@@ -19,4 +19,4 @@ Examples; the user may add others, including judged ones such as thesis wording.
 | Dependency health | unused, outdated, count | ignore lists, vendoring |
 | Documentation | docstrings, broken links | empty docstrings |
 
-The number of tests that exist is never a quality measure; failing tests may be counted. Coverage counts only while the suite stays within 1 test per 100 code lines, so adding tests beyond that cannot raise it.
+The number of tests that exist is never a quality measure; failing tests may be counted. Coverage means the highest coverage that a budget of 1 unit test per 100 code lines allows, so tests beyond the budget cannot raise it.

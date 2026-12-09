@@ -103,12 +103,12 @@ Rate each model's impact on this run (`High` / `Medium` / `Low` / `None`) with e
 
 - **Model 1 · Adversarial Worktree (`sd-05-adversarial-review`):** `<Impact>` — <What hunters probed, what skeptic dropped, exact confirmed bug(s) turned into tests — or "0 surviving bugs; verified resilience against X, Y, Z">.
 - **Model 2 · Measurement & Pruning (`sd-02-measure-and-prune` + passive prune):** `<Impact>` — <Real benchmark insight (or N/A) + exact dead/superseded code deleted or reused>.
-- **Model 3 · Root-Cause & Verify on Main (`sd-06-verify-on-main` + passive anti-band-aid):** `<Impact>` — <Causal fix vs band-aid avoided; any base-branch merge drift caught; PR summary length>.
+- **Model 3 · Root-Cause & Verify on Main (`sd-06-verify-on-main` + passive anti-band-aid):** `<Impact>` — <Causal fix vs band-aid avoided; any base-branch merge drift caught>.
 - **Model 4 · Spec Non-Goals, Zero Suppressions & Formal (`sd-01` + `sd-04` + passive hygiene):** `<Impact>` — <Scope creep prevented by Non-Goals; suppressions count (must be 0 unjustified); TLA+/Lean proof or invariant check>.
 - **Model 5 · Local CI Lanes & Vertical Ownership (passive lanes + opt-in `sd-03`):** `<Impact>` — <Local lanes run cleanly (0 lanes skipped), 1st-push readiness; whether opt-in slicing was requested>.
 - **Model 6 · Pre-Flight Alignment & Behavioral Tests (`sd-01` + passive tests):** `<Impact>` — <Legacy/threat/priority risk checked upfront; negative behavioral tests added>.
 
 ## 3. Tier Calibration Note
 - **Highest-value stage on this `T<n> <Fix|Feature>`:** `<stage & why>`
-- **Lowest-value / candidate-to-skip stage for future `T<n> <Fix|Feature>` runs:** `<stage & why, or "keep all">`
+- **Skip decisions:** `<each skipped stage: was the skip right? Any stage that ran and added nothing: why>`
 ```

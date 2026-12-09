@@ -1,9 +1,9 @@
 ---
 name: sd-03-vertical-slice
 description: >-
-  Stage 2b of the Staged Delivery loop (OPT-IN ONLY). Decomposes a
+  Stage 2b of the Staged Delivery loop (opt-in only). Decomposes a
   large multi-service feature or epic into a Day-0 stack of coherent vertical
-  PR slices behind feature flags. CRITICAL: ONLY activate when the user EXPLICITLY asks
+  PR slices behind feature flags. Activate only when the user explicitly asks
   to vertically slice or stack PRs. Never trigger automatically.
 ---
 
@@ -22,7 +22,7 @@ Produce a Day-0 vertical stack plan in a read-only Architect subagent when you c
    - Slice 3 (Frontend Surface): UI, i18n and unit/component tests (still behind the flag if user-facing).
    - Slice 4 (Wire-Up & E2E): enable the flag, browser/contract E2E test, delete superseded paths, docs.
 3. For each slice, specify:
-   - Branch name and base branch (`main` or the prior slice)
+   - Branch name and base branch (the PR base or the prior slice)
    - Exact files touched and target LOC budget
    - Standalone verification command (must pass CI independently)
    - Explicit Non-Goals deferred to later slices

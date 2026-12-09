@@ -38,7 +38,7 @@ Call `sd-00-orchestrate` to run the staged pipeline (it runs the stages the chan
 - `sd-00-orchestrate`: End-to-end staged runner (`01 → 02 → Build → 04 → 05 → 06`, each stage when it applies)
 - `sd-01-pre-flight`: Fix/Feature Pre-Flight Gate + explicit Non-Goals
 - `sd-02-measure-and-prune`: Real before-benchmark + dead-code pruning audit
-- `sd-03-vertical-slice`: User-invoked ONLY. Day-0 vertical PR stack planner
+- `sd-03-vertical-slice`: User-invoked only. Day-0 vertical PR stack planner
 - `sd-04-formal-verify`: TLA+/TLC or Lean 4 invariant specification & proof
 - `sd-05-adversarial-review`: Isolated worktree `Hunter → Skeptic → Mandatory Reproducer`
 - `sd-06-verify-on-main`: Merge the live base branch, run local lanes, hygiene audit, short PR summary
