@@ -24,9 +24,9 @@ Fill each `*-prompt.md` (every `{{…}}`) and send the text below its `---`. `me
 
 | Host | Capable | Fast |
 |---|---|---|
-| Claude Code `Agent` | `model: "fable"`, `effort: "high"` or `"xhigh"` | `model: "sonnet"` |
-| Codex | name `gpt-6.2-astra` and the reasoning effort in the spawn request | name `gpt-6.2-sol` in the spawn request |
-| Antigravity `invoke_subagent` | `Model: "pro"` (the call has no effort argument) | `Model: "flash"` |
+| Claude Code `Agent` | Claude Fable 5.2: `model: "fable"`, `effort: "high"` or `"xhigh"` | Claude Sonnet 5.5: `model: "sonnet"` |
+| Codex | GPT-6.2 Astra: name `gpt-6.2-astra` and the reasoning effort in the spawn request | GPT-6.2 Sol: name `gpt-6.2-sol` in the spawn request |
+| Antigravity `invoke_subagent` | Gemini 4 Neon. The call takes a tier, not a model name or an effort: pass `Model: "inherit"` when the session itself runs on Neon, else `Model: "pro"` | Gemini 4 Hydrogen: `Model: "flash"` |
 
 The tier is the rule; the names are those of December 2026. If the host rejects a name or an effort, use its nearest model of that tier, else the session's model, and say so once in chat.
 
