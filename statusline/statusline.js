@@ -1,25 +1,34 @@
 #!/usr/bin/env node
-// Claude Code status line:
-//   📁 project | 🤖 model | 🧠 context tokens (used/size) + % |📊 5h/7d plan usage | ± git diffs
-// Reads the status-line session JSON on stdin. Output is ANSI-colored.
+// Claude Code status line, Powerline style:
+//   repo  model · effort  ctx used/size %  5h % ↻reset  7d %  +added −removed Nf
+// Reads the status-line session JSON on stdin. Output uses 24-bit ANSI colors and the
+// Powerline arrow U+E0B0, so the terminal font needs Powerline glyphs (Cascadia Code, a Nerd Font).
 
 const { execSync } = require("child_process");
 const path = require("path");
 
 // ── ANSI styling ──────────────────────────────────────────────────────────
-const C = {
-  reset: "\x1b[0m",
-  dim: "\x1b[2m",
-  bold: "\x1b[1m",
-  gray: "\x1b[90m",
-  red: "\x1b[31m",
-  green: "\x1b[32m",
-  yellow: "\x1b[33m",
-  blue: "\x1b[34m",
-  magenta: "\x1b[35m",
-  cyan: "\x1b[36m",
+const RESET = "\x1b[0m";
+const BOLD = "\x1b[1m";
+const ARROW = "";
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(";");
+const fg = (h) => `\x1b[38;2;${hex(h)}m`;
+const bg = (h) => `\x1b[48;2;${hex(h)}m`;
+
+const COLOR = {
+  white: "#ffffff",
+  label: "#c9d1d9",
+  repoBg: "#1f6feb",
+  modelBg: "#6e40c9",
+  usageBg: "#30363d",
+  diffBg: "#21262d",
+  okBg: "#238636",
+  warnBg: "#9e6a03",
+  critBg: "#da3633",
+  ok: "#56d364",
+  warn: "#e3b341",
+  crit: "#ff7b72",
 };
-const sep = ` ${C.gray}│${C.reset} `;
 
 function readStdin() {
   return new Promise((resolve) => {
@@ -59,10 +68,11 @@ function formatNumber(n) {
   return String(Math.round(n));
 }
 
-function githubProjectName(cwd) {
+// GitHub repo name of the current folder; falls back to the folder name.
+function repoName(cwd) {
   const remote = runGit(cwd, "remote get-url origin");
-  const match = remote.match(/github\.com[:/](.+?)(?:\.git)?$/i);
-  if (match) return match[1].replace(/\.git$/i, "");
+  const match = remote.match(/github\.com[:/].+?\/(.+?)(?:\.git)?$/i);
+  if (match) return match[1];
 
   const topLevel = runGit(cwd, "rev-parse --show-toplevel");
   if (topLevel) return path.basename(topLevel);
@@ -93,10 +103,23 @@ function diffStats(cwd) {
   return { added, removed, files };
 }
 
-function colorForPct(pct) {
-  if (pct >= 85) return C.red;
-  if (pct >= 60) return C.yellow;
-  return C.green;
+// Text color for a percentage on the grey usage segment.
+function pctColor(pct) {
+  if (pct >= 85) return COLOR.crit;
+  if (pct >= 60) return COLOR.warn;
+  return COLOR.ok;
+}
+
+// Background for the context segment.
+function pctBg(pct) {
+  if (pct >= 85) return COLOR.critBg;
+  if (pct >= 60) return COLOR.warnBg;
+  return COLOR.okBg;
+}
+
+// Reasoning effort of the session (low … max); absent when the model has no effort parameter.
+function effortLevel(data) {
+  return data.effort?.level || "";
 }
 
 // Time left until a unix-seconds reset: "2h13m", "3d4h", "45m".
@@ -112,49 +135,66 @@ function timeUntil(resetsAt) {
 }
 
 // Plan usage limits (Claude.ai subscriptions only; absent before the first API reply).
-function usageInfo(data) {
+function usageText(data) {
   const rl = data.rate_limits;
   if (!rl) return "";
-  const win = (label, w) => {
+  const label = fg(COLOR.label);
+  const win = (name, w, showReset) => {
     const pct = Number(w?.used_percentage);
     if (!Number.isFinite(pct)) return "";
-    const left = timeUntil(w.resets_at);
+    const left = showReset ? timeUntil(w.resets_at) : "";
     return (
-      `${colorForPct(pct)}${label} ${Math.round(pct)}%${C.reset}` +
-      (left ? `${C.gray} ↻${left}${C.reset}` : "")
+      `${label}${name} ${fg(pctColor(pct))}${BOLD}${Math.round(pct)}%${RESET}${bg(COLOR.usageBg)}` +
+      (left ? `${label} ↻${left}` : "")
     );
   };
-  const segs = [win("5h", rl.five_hour), win("7d", rl.seven_day)].filter(Boolean);
-  return segs.length ? `📊 ${segs.join("  ")}` : "";
+  return [win("5h", rl.five_hour, true), win("7d", rl.seven_day, false)].filter(Boolean).join("  ");
+}
+
+// Segments are { bg, text }; each ends in an arrow drawn in its own color on the next segment's background.
+function renderPowerline(segments) {
+  return (
+    segments
+      .map((seg, i) => {
+        const next = segments[i + 1];
+        const arrowBg = next ? bg(next.bg) : "\x1b[49m";
+        return `${bg(seg.bg)} ${seg.text}${bg(seg.bg)} ${RESET}${arrowBg}${fg(seg.bg)}${ARROW}`;
+      })
+      .join("") + RESET
+  );
 }
 
 async function main() {
   const data = parseJson(await readStdin());
   const cwd = data.workspace?.current_dir || data.cwd || process.cwd();
   const model = data.model?.display_name || data.model?.id || "unknown-model";
+  const effort = effortLevel(data);
   const ctx = contextInfo(data);
   const diff = diffStats(cwd);
+  const white = fg(COLOR.white);
 
-  const project = `${C.blue}📁 ${C.bold}${githubProjectName(cwd)}${C.reset}`;
-  const modelStr = `${C.magenta}🤖 ${model}${C.reset}`;
-  const ctxStr =
-    `${C.cyan}🧠 ${ctx.tokens}${C.reset} ` +
-    `${colorForPct(ctx.pct)}(${ctx.pct}%)${C.reset}`;
+  const segments = [
+    { bg: COLOR.repoBg, text: `${white}${BOLD}${repoName(cwd)}` },
+    { bg: COLOR.modelBg, text: `${white}${model}` + (effort ? `${fg(COLOR.label)} · ${white}${effort}` : "") },
+    {
+      bg: pctBg(ctx.pct),
+      text: `${white}${ctx.pct >= 85 ? BOLD : ""}ctx ${ctx.tokens} ${ctx.pct}%`,
+    },
+  ];
 
-  const parts = [project, modelStr, ctxStr];
-  const usage = usageInfo(data);
-  if (usage) parts.push(usage);
+  const usage = usageText(data);
+  if (usage) segments.push({ bg: COLOR.usageBg, text: usage });
 
   if (diff.files > 0 || diff.added > 0 || diff.removed > 0) {
-    const diffStr =
-      `${C.green}+${diff.added}${C.reset}${C.gray}/${C.reset}${C.red}-${diff.removed}${C.reset}` +
-      `${C.gray} (${diff.files}f)${C.reset}`;
-    parts.push(diffStr);
+    segments.push({
+      bg: COLOR.diffBg,
+      text: `${fg(COLOR.ok)}+${diff.added} ${fg(COLOR.crit)}−${diff.removed}${fg(COLOR.label)} ${diff.files}f`,
+    });
   }
 
-  process.stdout.write(parts.join(sep));
+  process.stdout.write(renderPowerline(segments));
 }
 
 main().catch(() => {
-  process.stdout.write("📁 unknown │ 🤖 unknown │ 🧠 0 (0%)");
+  process.stdout.write("unknown │ unknown │ ctx 0%");
 });
