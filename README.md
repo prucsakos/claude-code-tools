@@ -2,7 +2,7 @@
 
 A collection of reusable [Claude Code](https://claude.com/claude-code) tools: slash commands, MCP server configs, and agent workflows. Some tools also ship a ChatGPT-compatible version under `chatgpt/`.
 
-[Quickstart](#quickstart) · [Commands](#commands) · [Skills](#skills) · [Plugins](#plugin-agentic-engineering) · [ChatGPT](#chatgpt) · [MCP](#mcp) · [Layout](#repository-layout)
+[Quickstart](#quickstart) · [Commands](#commands) · [Status line](#status-line) · [Skills](#skills) · [Plugins](#plugin-agentic-engineering) · [ChatGPT](#chatgpt) · [MCP](#mcp) · [Layout](#repository-layout)
 
 ## Quickstart
 
@@ -36,6 +36,7 @@ cp -R skills/explain ~/.codex/skills/
 | [`/explain-simple`](commands/explain-simple.md) | Command: `/explain` without the fixed structure |
 | [`/full-code-audit`](commands/full-code-audit.md) | Command: load a folder's source code into context |
 | [`/my-code-simplify`](commands/my-code-simplify.md) | Command: simplify current changes, keep behavior |
+| [`statusline.js`](statusline/statusline.js) | Status line: project, model, context, plan usage, git diff |
 | [`explain`](skills/explain/) | Codex skill: version of `/explain` |
 | [`explain-simple`](skills/explain-simple/) | Codex skill: version of `/explain-simple` |
 | [`agentic-engineering`](plugins/agentic-engineering/) | Cross-tool plugin (Antigravity CLI, Claude Code, Codex): passive rules + Staged Delivery (`sd-00..sd-06`) + `iterative-optimization` |
@@ -109,6 +110,31 @@ Aggressively simplify the current changes and prune their tests, preserving beha
 
 ```bash
 cp commands/my-code-simplify.md ~/.claude/commands/
+```
+
+## Status line
+
+[`statusline/statusline.js`](statusline/statusline.js) is a Node.js [status line](https://code.claude.com/docs/en/statusline) script. Example output:
+
+```
+📁 prucs │ 🤖 Opus 5.5 │ 🧠 90k/200k (45%) │ 📊 5h 77% ↻1h48m  7d 35% ↻1d12h │ +12/-3 (2f)
+```
+
+- `📁` GitHub `owner/repo` of the current folder (falls back to the folder name)
+- `🧠` context tokens used / window size, and percent
+- `📊` plan usage of the 5-hour and 7-day limits, with time until each resets (Claude.ai subscriptions only; hidden before the first reply)
+- `+/-` lines added and removed vs `HEAD`, and files changed (hidden when clean)
+
+Percentages are green below 60%, yellow from 60%, red from 85%. Install:
+
+```bash
+cp statusline/statusline.js ~/.claude/statusline.js
+```
+
+Then add to `~/.claude/settings.json`:
+
+```json
+"statusLine": { "type": "command", "command": "node ~/.claude/statusline.js", "padding": 1 }
 ```
 
 ## Skills
@@ -418,6 +444,7 @@ Claude Code plugins enabled in my user settings (`name@marketplace`).
 ```
 .claude-plugin/  # Plugin marketplace manifest
 commands/        # Slash commands (markdown files, one per command)
+statusline/      # Claude Code status line script
 mcps/            # MCP server configurations and docs
 plugins/         # Claude Code plugins (one folder per plugin)
 baked/           # CLAUDE.md rules baked from my preference-tracker notes
