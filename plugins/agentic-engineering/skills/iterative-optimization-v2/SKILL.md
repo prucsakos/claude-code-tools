@@ -29,7 +29,7 @@ Decide effort level of subagents.
 | Host | Capable tier | Fast tier |
 |---|---|---|
 | Claude Code | Claude Fable 5.2 | Claude Sonnet 5.5 |
-| Codex | GPT-6.2 Astra | GPT-6.2 Sol |
+| Codex | GPT-6.3 Astra | GPT-6.2 Sol |
 | Antigravity | Gemini 4 Neon | Gemini 4 Hydrogen |
 
 ## Pull request
