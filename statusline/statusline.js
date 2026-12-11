@@ -195,6 +195,10 @@ async function main() {
   process.stdout.write(renderPowerline(segments));
 }
 
-main().catch(() => {
-  process.stdout.write("unknown │ unknown │ ctx 0%");
-});
+module.exports = { ARROW, COLOR, contextInfo, diffStats, pctBg, pctColor, repoName, timeUntil };
+
+if (require.main === module) {
+  main().catch(() => {
+    process.stdout.write("unknown │ unknown │ ctx 0%");
+  });
+}

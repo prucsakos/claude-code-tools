@@ -140,6 +140,32 @@ Then add to `~/.claude/settings.json`:
 "statusLine": { "type": "command", "command": "node ~/.claude/statusline.js", "padding": 1 }
 ```
 
+### Codex CLI
+
+[Powerline for Codex](statusline/codex.js) uses the same colors, thresholds and Git helpers as the Claude script. Codex sends the current thread's data over the Model Context Protocol (MCP), a local connection to the Node.js process. Fields appear as Codex supplies them. The percentages show usage, and the five-hour timer counts down to reset.
+
+```text
+demo  GPT · high  ctx 85k/100k 85%  5h 60% ↻1h9m  7d 85%  +2 −1 1f 
+```
+
+With Node.js and Git on your path, run from the repository root in PowerShell (tested with Codex CLI 0.177.1).
+
+```powershell
+$dest = New-Item -ItemType Directory -Force "$HOME/.codex/statusline"
+Copy-Item statusline/statusline.js,statusline/codex.js $dest
+codex mcp add powerline -- node "$dest/codex.js"
+codex features enable tui_extensions_statusline
+```
+
+Add these settings under the existing `[tui]` section of `~/.codex/config.toml`, creating the section if needed. Restart Codex to load it.
+
+```toml
+status_line_use_colors = true
+status_line_provider = { server = "powerline", tool = "powerline" }
+```
+
+Run the provider tests with `node --test statusline/codex.test.js`.
+
 ## Skills
 
 ### `explain` and `explain-simple` (Codex)
@@ -447,7 +473,7 @@ Claude Code plugins enabled in my user settings (`name@marketplace`).
 ```
 .claude-plugin/  # Plugin marketplace manifest
 commands/        # Slash commands (markdown files, one per command)
-statusline/      # Claude Code status line script
+statusline/      # Claude Code and Codex CLI status lines
 mcps/            # MCP server configurations and docs
 plugins/         # Claude Code plugins (one folder per plugin)
 baked/           # CLAUDE.md rules baked from my preference-tracker notes
