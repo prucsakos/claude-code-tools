@@ -36,7 +36,7 @@ cp -R skills/explain ~/.codex/skills/
 | [`/explain-simple`](commands/explain-simple.md) | Command: `/explain` without the fixed structure |
 | [`/full-code-audit`](commands/full-code-audit.md) | Command: load a folder's source code into context |
 | [`/my-code-simplify`](commands/my-code-simplify.md) | Command: simplify current changes, keep behavior |
-| [`statusline.js`](statusline/statusline.js) | Status line: project, model, context, plan usage, git diff |
+| [`statusline.js`](statusline/statusline.js) | Powerline status line: repo, model and effort, context, plan usage, git diff |
 | [`explain`](skills/explain/) | Codex skill: version of `/explain` |
 | [`explain-simple`](skills/explain-simple/) | Codex skill: version of `/explain-simple` |
 | [`agentic-engineering`](plugins/agentic-engineering/) | Cross-tool plugin (Antigravity CLI, Claude Code, Codex): passive rules + Staged Delivery (`sd-00..sd-06`) + `iterative-optimization` |
@@ -114,18 +114,21 @@ cp commands/my-code-simplify.md ~/.claude/commands/
 
 ## Status line
 
-[`statusline/statusline.js`](statusline/statusline.js) is a Node.js [status line](https://code.claude.com/docs/en/statusline) script. Example output:
+[`statusline/statusline.js`](statusline/statusline.js) is a Node.js [status line](https://code.claude.com/docs/en/statusline) script in Powerline style: colored segments joined by arrows. Example output, without colors and arrows:
 
 ```
-📁 prucs │ 🤖 Opus 5.5 │ 🧠 90k/200k (45%) │ 📊 5h 77% ↻1h48m  7d 35% ↻1d12h │ +12/-3 (2f)
+ claude-code-tools  Opus 5.5 · high  ctx 84k/200k 42%  5h 38% ↻3h11m  7d 21%  +83 −43 1f
 ```
 
-- `📁` GitHub `owner/repo` of the current folder (falls back to the folder name)
-- `🧠` context tokens used / window size, and percent
-- `📊` plan usage of the 5-hour and 7-day limits, with time until each resets (Claude.ai subscriptions only; hidden before the first reply)
-- `+/-` lines added and removed vs `HEAD`, and files changed (hidden when clean)
+Segments, left to right:
 
-Percentages are green below 60%, yellow from 60%, red from 85%. Install:
+- GitHub repo name of the current folder (falls back to the folder name)
+- model and reasoning effort (`effort.level` from the status line input; hidden when the model has no effort setting)
+- context tokens used / window size, and percent; the segment turns yellow from 60% and red from 85%
+- plan usage of the 5-hour and 7-day limits, with time until the 5-hour limit resets (Claude.ai subscriptions only; hidden before the first reply)
+- lines added and removed vs `HEAD`, and files changed (hidden when clean)
+
+Percentages are green below 60%, yellow from 60%, red from 85%. The output uses 24-bit color and the Powerline arrow U+E0B0, so the terminal font needs Powerline glyphs (Cascadia Code or any Nerd Font). Install:
 
 ```bash
 cp statusline/statusline.js ~/.claude/statusline.js
