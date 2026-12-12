@@ -82,7 +82,7 @@ If combined gain is less than the product of item ratios, note overlapping gains
 
 Record the remote, original BASE branch, run MAIN branch and publishing authorization before creating a PR. Find the branch's upstream remote, otherwise origin. Verify authentication and access through the available GitHub tool or git/gh; do not treat a read-only connection or a dry run as permission to publish.
 
-After successful post-batch checks (including necessary reverts), regenerate `RUN_DIR/patchnote.md` from STATE: surviving changes by batch, each target/result/baseline, reversions and reasons, B0 versus current measurements, acceptance evidence and counts. Push the run branch and create or update its PR into BASE with the available connector or git/gh. Prefer structured tool bodies; with gh, use `--body-file` pointing at the actual multiline file. Store the PR URL. A publication error does not erase local results: report it, continue authorized local work and retry at the next publishing event. Never merge the PR without separate authorization.
+After successful post-batch checks (including necessary reverts), regenerate `RUN_DIR/patchnote.md` from STATE: surviving changes by batch, each target/result/baseline, reversions and reasons, B0 versus current measurements, acceptance evidence and counts. Push the run branch and create or update its PR into BASE with the available connector or git/gh. Prefer structured tool bodies; with gh, use `--body-file` pointing at the actual multiline file. Store the PR URL. A publication error does not erase local results: report it, continue authorized local work and retry at the next publishing event.
 
 ## Shutdown
 
