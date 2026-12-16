@@ -2,5 +2,5 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "prompt-time",
   "version": "0.1.0",
-  "description": "Add the local date, time and UTC offset to the model context on every submitted prompt."
+  "description": "Add the local day of the month and time to the model context on every submitted prompt."
 }

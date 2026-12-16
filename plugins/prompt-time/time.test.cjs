@@ -10,20 +10,32 @@ test("two prompts six hours apart cross midnight and a Budapest clock change", (
     process.env.TZ = "Europe/Budapest";
     const first = new Date("2026-10-24T21:15:00Z");
     const later = new Date(first.getTime() + 6 * 3_600_000);
-    assert.equal(promptTime(first), "Prompt time: 2026-10-24T23:15:00+02:00");
-    assert.equal(promptTime(later), "Prompt time: 2026-10-25T04:15:00+01:00");
+    assert.equal(promptTime(first), "Prompt time: 24 23:15:00");
+    assert.equal(promptTime(later), "Prompt time: 25 04:15:00");
   } finally {
     if (previous === undefined) delete process.env.TZ;
     else process.env.TZ = previous;
   }
 });
 
+test("only the local day, hour, minute and second appear, with leading zeros", () => {
+  assert.equal(promptTime(new Date(2026, 11, 16, 22, 11, 35)), "Prompt time: 16 22:11:35");
+  assert.equal(promptTime(new Date(2027, 0, 1, 0, 2, 3, 456)), "Prompt time: 01 00:02:03");
+});
+
 const input = JSON.stringify({ hook_event_name: "UserPromptSubmit", prompt: "private".repeat(20000) });
 
-function checkTime(value, offset, start) {
-  assert.ok(value.endsWith(offset), value);
-  const instant = Date.parse(value.slice("Prompt time: ".length));
-  assert.ok(instant >= start - 999 && instant <= Date.now(), value);
+function checkTime(value, timeZone, start) {
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone, day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+    hourCycle: "h23",
+  });
+  const end = Date.now();
+  for (let instant = start - start % 1000; instant <= end; instant += 1000) {
+    const parts = Object.fromEntries(clock.formatToParts(instant).map(p => [p.type, p.value]));
+    if (value === `Prompt time: ${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`) return;
+  }
+  assert.fail(`Unexpected local timestamp for ${timeZone}: ${value}`);
 }
 
 test("Claude Code and Codex both return only model context from outside the plugin directory", () => {
@@ -41,12 +53,11 @@ test("Claude Code and Codex both return only model context from outside the plug
     assert.deepEqual(result, { hookSpecificOutput: {
       hookEventName: "UserPromptSubmit", additionalContext: context,
     } });
-    assert.match(context, /^Prompt time: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d-0[23]:30$/);
-    checkTime(context, ":30", start);
+    checkTime(context, "America/St_Johns", start);
   }
 });
 
-test("portable hook supplies only additional_context, including a quarter-hour offset", () => {
+test("portable hook supplies only additional_context, using Kathmandu local time", () => {
   const root = join(__dirname, "portable");
   const [{ command, args }] = require("./portable/hooks.json").hooks.UserPromptSubmit;
   const start = Date.now();
@@ -54,5 +65,5 @@ test("portable hook supplies only additional_context, including a quarter-hour o
     cwd: root, input, env: { ...process.env, TZ: "Asia/Kathmandu" },
   }));
   assert.deepEqual(Object.keys(result), ["additional_context"]);
-  checkTime(result.additional_context, "+05:45", start);
+  checkTime(result.additional_context, "Asia/Kathmandu", start);
 });

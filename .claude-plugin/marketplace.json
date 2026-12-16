@@ -18,7 +18,7 @@
     {
       "name": "prompt-time",
       "source": "./plugins/prompt-time",
-      "description": "Add the local date, time and UTC offset to each submitted prompt for the model."
+      "description": "Add the local day of the month and time to each submitted prompt for the model."
     }
   ]
 }

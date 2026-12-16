@@ -1,15 +1,15 @@
 # Prompt Time
 
-A standalone plugin that gives the model the local date, time and offset from UTC (Coordinated Universal Time) each time the host submits a prompt. It uses Node.js, the JavaScript runtime, with no extra packages.
+A standalone plugin that gives the model the local day of the month and 24-hour time (`DD HH:mm:ss`) each time the host submits a prompt. It uses Node.js, the JavaScript runtime, with no extra packages.
 
 For example, two messages sent six hours apart in Budapest add these lines to their respective model requests.
 
 ```text
-Prompt time: 2026-12-16T10:15:00+01:00
-Prompt time: 2026-12-16T16:15:00+01:00
+Prompt time: 16 10:11:35
+Prompt time: 16 16:11:35
 ```
 
-The visible message stays unchanged. The hook reads the clock on the machine running the plugin when the host fires `UserPromptSubmit`. It discards the prompt input, writes no files and makes no network requests. The time and UTC offset travel with the model request. If the host drops earlier context, the model may lose the earlier timestamp.
+The visible message stays unchanged. The hook reads the clock on the machine running the plugin when the host fires `UserPromptSubmit`. It discards the prompt input, writes no files and makes no network requests. The timestamp omits the month, year and time zone. If the host drops earlier context, the model may lose the earlier timestamp.
 
 ## Install from a local checkout
 
