@@ -14,6 +14,11 @@
       "name": "agentic-engineering",
       "source": "./plugins/agentic-engineering",
       "description": "Shared engineering hygiene plus two skill sets: Staged Delivery (sd-00..sd-06) and cross-tool Iterative Optimization"
+    },
+    {
+      "name": "prompt-time",
+      "source": "./plugins/prompt-time",
+      "description": "Add the local date, time and UTC offset to each submitted prompt for the model."
     }
   ]
 }
