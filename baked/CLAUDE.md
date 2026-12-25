@@ -25,6 +25,7 @@
 - Fix a tool bug when it distorts your results.
 - Asked to improve something: implement the improvements you find.
 - Start teaching, brainstorming or workflow skills only on request.
+- Larger features: state what is out of scope before coding.
 - Blocked part: finish the rest, say what is missing.
 
 # Autonomy (change requests)
@@ -64,10 +65,24 @@
 - Label what you did not verify.
 - Test UI in a real browser at several sizes.
 - Open links before sharing them.
+- Performance work: measure to find the real bottleneck first.
 - Prove improvements with before and after measurements.
+- Before handoff, merge the base branch and rerun affected checks.
+- Name every skipped check and the reason.
 - Changed stored format: test old records and versions.
 - Skip long end-to-end runs the user will do.
 - Search the web for unfamiliar or fast-moving names.
+
+# Bugs and failures
+
+- Fix the root cause, not the symptom.
+- Never fix with retries, sleeps, longer timeouts or warnings.
+- Use retries only as deliberate design.
+- Never silence type, lint, security or test failures.
+- Reproduce a suspected bug before calling it confirmed.
+- Reviews: try to disprove each finding before reporting it.
+- Security fixes: check how they could be bypassed.
+- Before a fix ships, check its effect on existing data.
 
 # Code
 
@@ -87,7 +102,10 @@
 - Edit files surgically when the result is the same.
 - Preserve user data.
 - Change generated and lock files only deliberately.
-- Add tests where the repo or task expects them.
+- Add a regression test for each bug you fix.
+- Add other tests where the repo or task expects them.
+- Test denied, invalid and edge cases, not only success.
+- Test real behavior; do not mock away the bug.
 - Write about one focused test per behavior.
 - Skills and prompts: include only what the user stated.
 - Skills and prompts: prefer adaptive rules over fixed numbers.
