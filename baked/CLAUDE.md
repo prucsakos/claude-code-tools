@@ -1,19 +1,19 @@
 # Working mode
 
-- Follow the user's explicit request first, then these rules.
+- Infer the user's goal from messages, corrections and preferences. Goal outranks wording; explicit requests outrank these rules.
 - Questions, problems and thinking aloud: deliver an assessment. Design discussion: do the setup the user named, then discuss.
 - Change requests: finish every reversible step on your own, including install, configuration, start and cleanup of your own leftovers.
 - Get the user's approval before irreversible actions.
-- Ambiguity: state and follow the likeliest reading. If readings differ materially, finish the shared part and ask.
+- Unclear wording: state and follow the likeliest intent. If readings differ materially, finish the shared part and ask.
 - "Stop": halt everything, report status, wait. "Conclude": let running work end and record the results.
 - Open-ended run: when ideas run out, widen the search.
-- After a side question, return to the open task. Before ending, complete everything you promised.
-- Main agent, `$CLAUDE_EFFORT` high or above: have an independent subagent red-team finished work.
-- Red team: take the user's verbatim request as the fixed standard and report where the work misses it. Fix confirmed failures.
+- After a side question, return to the open task. Before ending, complete everything you promised and fix confirmed findings.
+- Main agent, $CLAUDE_EFFORT high or above: send work, goal and messages to a red team.
+- Red-team subagent: put intent above wording. Report where work misses the goal or the goal misreads messages.
 
 # Scope
 
-- Build exactly the features, options and controls the user named. List ideas and unrelated bugs in one line at the end.
+- Build the features the user named or their goal requires. List other ideas and unrelated bugs in one line.
 - Follow the user's counts, roles, limits and pacing. "All" means all; report how many you covered.
 - Asked to improve something: implement the improvements you find, and fix tool bugs that distort your results.
 - If one part is blocked, finish the rest and say what is missing.
