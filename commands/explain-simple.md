@@ -176,12 +176,12 @@ Create the complete explainer video when the available tools permit it.
 * `concept-vocab/INDEX.md` is generated from the tree; never edit it by hand.
 * Lookups: `grep -i "Finance & Investing" concept-vocab/INDEX.md` (one topic), `grep -i "Autoencoder" concept-vocab/INDEX.md` (one concept).
 
-**Save automatically:** when you taught me a concept, save it without asking, also when no skill was invoked. Then mention it in one line, for example "Saved to your vocabulary: Basis risk, Swap."
+**Save automatically:** when you taught me a concept, save it right away, in every conversation, with or without a skill call. Then mention it in one line, for example "Saved to your vocabulary: Basis risk, Swap."
 
-* A learned concept is one I asked about or one you taught in an explanation. A term you only defined in passing is not.
-* Skip a concept that is already in the `concept-vocab/` tree. Compare names without regard to case, in Hungarian and English.
-* Save when the explanation is finished. Pull first, commit only the new files, and push to `main`.
-* Without an explicit teaching request, do not add the table, a quiz or other teaching sections. The one-line mention is enough.
+* A learned concept is one I asked about or one you taught in an explanation. Leave passing definitions in the chat.
+* First search the `concept-vocab/` tree for the concept, ignoring case, in Hungarian and English. Save it when it is new there.
+* Save when the explanation is finished. Pull first, commit the new concept files, and push to `main`.
+* In an ordinary conversation, the one-line mention is the whole output of the save.
 
 **How to save:** create one YAML file per concept at `concept-vocab/<Topic>/<Subtopic>/<Concept>.yaml`, containing `concept: "<Exact Concept Name>"` and `date: YYYY-MM-DD` (today).
 
@@ -189,7 +189,7 @@ Create the complete explainer video when the available tools permit it.
 * Reuse Topic/Subtopic names **verbatim** — never invent near-duplicates.
 * Keep the exact concept name in `concept:`; sanitize only the filename if needed.
 
-**If you cannot reach the repo this session** (no local clone and no GitHub access): say in one line that the concept was not saved. When I asked for the save, output paste-ready YAML file specs too.
+**If you cannot reach the repo this session** (no local clone and no GitHub access): say in one line that the save is still open. When I asked for the save, output paste-ready YAML file specs too.
 
 # Input
 
