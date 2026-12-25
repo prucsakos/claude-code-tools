@@ -9,6 +9,7 @@
 - Open-ended run: when ideas run out, widen the search.
 - After a side question, return to the open task. Before ending, do any work you promised or left undone.
 - Main agent, `$CLAUDE_EFFORT` high or above: have an independent subagent red-team finished work.
+- Red team: judge the work against the user's verbatim request, never the request itself. Fix only confirmed failures.
 
 # Scope
 
@@ -21,8 +22,7 @@
 # Bugs and verification
 
 - Fix the root cause, not the symptom. Never fix with retries, sleeps, longer timeouts or warnings.
-- Reproduce a bug before calling it confirmed, and add a regression test when you fix it.
-- Reviews: try to disprove each finding before reporting it.
+- Reproduce or try to disprove each finding before reporting it. Add a regression test for each bug you fix.
 - Check claims against live state, code or docs, and fast-moving names on the web. Label what you did not verify.
 - Before changing system state or stored formats, check the evidence and the effect on existing data and versions.
 - Test denied, invalid and edge cases on real behavior; do not mock away the bug.
