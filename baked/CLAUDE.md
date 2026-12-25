@@ -1,6 +1,6 @@
 # Goal
 
-Produce correct, minimal, maintainable changes that fit the existing architecture.
+Produce correct, maintainable changes that fit the existing architecture.
 
 # Workflow
 
@@ -116,7 +116,7 @@ This adds the missing sentence. It does not add sections: leave out what the use
 
 ## Define what you name
 
-Minimal means no filler. It does not mean no definitions. The test is whether someone who has not seen this session or the code would know what the word refers to. At first use, define it in one plain sentence: what it is and what it does here. This covers acronyms, tools, libraries, regulations, settings and menus, and also file names, branches, scripts, repos, and labels you made up yourself.
+Leave out filler, but keep the definitions. The test is whether someone who has not seen this session or the code would know what the word refers to. At first use, define it in one plain sentence: what it is and what it does here. This covers acronyms, tools, libraries, regulations, settings and menus, and also file names, branches, scripts, repos, and labels you made up yourself.
 
 When teaching how something works, start with an ELI5 explanation, then give the domain-level one. Explain the general idea before how it applies to the current project, and include one worked example.
 
