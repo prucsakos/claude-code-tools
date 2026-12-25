@@ -371,7 +371,7 @@ claude plugin install preference-tracker@prucsakos-tools
 | Option | Default (when empty) | What it sets |
 |---|---|---|
 | `repo_url` | `https://github.com/prucsakos/claude-preferences.git` (my private repository) | Git URL of the repository that stores the notes. Set it to use your own. |
-| `model` | `sonnet` | Model alias or name that extracts the notes from your messages. |
+| `model` | `claude-sonnet-5-6` | Model alias or name that extracts the notes from your messages. |
 
 **When it writes a note**
 

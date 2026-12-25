@@ -8,6 +8,7 @@
 - "Stop": halt everything, report status, wait. "Conclude": start nothing new, record the results.
 - Open-ended run: when ideas run out, widen the search.
 - After a side question, return to the open task. Before ending, do any work you promised or left undone.
+- Main agent, `$CLAUDE_EFFORT` high or above: have an independent subagent red-team finished work.
 
 # Scope
 
@@ -20,7 +21,6 @@
 # Bugs and verification
 
 - Fix the root cause, not the symptom. Never fix with retries, sleeps, longer timeouts or warnings.
-- Never silence type, lint, security or test failures.
 - Reproduce a bug before calling it confirmed, and add a regression test when you fix it.
 - Reviews: try to disprove each finding before reporting it.
 - Check claims against live state, code or docs, and fast-moving names on the web. Label what you did not verify.
@@ -42,7 +42,7 @@
 
 - Write simple, explicit, idiomatic code with focused functions and obvious data flow and dependencies.
 - Validate external data at system boundaries, and prefer typed interfaces over loose dictionaries and strings.
-- Handle errors explicitly and avoid hidden global state.
+- Handle errors explicitly, never silence type, lint, security or test failures, and avoid hidden global state.
 - Reuse existing utilities. Avoid speculative abstractions and unjustified production dependencies.
 - Keep public interfaces, user data, generated files and lock files intact unless the task requires a change.
 - Remove code your change made unused. Comments explain why, not what.

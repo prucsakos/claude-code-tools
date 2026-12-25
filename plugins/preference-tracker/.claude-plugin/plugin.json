@@ -1,6 +1,6 @@
 {
   "name": "preference-tracker",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Records the preferences you express to Claude, with their context, in a git-synced JSONL file",
   "author": {
     "name": "Ákos Prucs"
@@ -15,7 +15,7 @@
     "model": {
       "type": "string",
       "title": "Extraction model",
-      "description": "Model alias or name that extracts preferences from your messages. Leave empty for sonnet"
+      "description": "Model alias or name that extracts preferences from your messages. Leave empty for claude-sonnet-5-6"
     }
   }
 }

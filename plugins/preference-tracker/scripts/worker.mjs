@@ -19,7 +19,7 @@ import { basename, dirname, join } from "node:path";
 import { isNote, OUTPUT_SCHEMA, toExistingNotes, toRecords, truncate } from "./records.mjs";
 
 const DEFAULT_REPO_URL = "https://github.com/prucsakos/claude-preferences.git";
-const DEFAULT_MODEL = "sonnet";
+const DEFAULT_MODEL = "claude-sonnet-5-6";
 // Must match the path that .gitattributes marks merge=union, so appends from two machines merge cleanly.
 const DATABASE_PATH = "preferences/preferences.jsonl";
 const PROMPT_FILE = join(import.meta.dirname, "extractor-prompt.md");
