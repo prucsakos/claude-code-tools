@@ -166,7 +166,7 @@ Create the complete explainer video when the available tools permit it.
 
 **Before you explain:** scan `concept-vocab/INDEX.md` and surface related concepts already in it, so the new concept links to them.
 
-**At the end of the answer:** give a table `Concept | Topic | Subtopic | Date Added` — Topic required, Subtopic optional, date as `YYYY-MM-DD`. One row per concept; a one-sentence gloss is fine in chat but is not stored. Then ask whether to save it to my Concept Vocabulary.
+**At the end of the answer:** give a table `Concept | Topic | Subtopic | Date Added` — Topic required, Subtopic optional, date as `YYYY-MM-DD`. One row per concept; a one-sentence gloss is fine in chat but is not stored. Then save the concepts as described below.
 
 **Concept Vocabulary** — my git repo, the source of truth for saved concepts:
 
@@ -176,13 +176,20 @@ Create the complete explainer video when the available tools permit it.
 * `concept-vocab/INDEX.md` is generated from the tree; never edit it by hand.
 * Lookups: `grep -i "Finance & Investing" concept-vocab/INDEX.md` (one topic), `grep -i "Autoencoder" concept-vocab/INDEX.md` (one concept).
 
-**When I say "save to my vocabulary":** create one YAML file per concept at `concept-vocab/<Topic>/<Subtopic>/<Concept>.yaml`, containing `concept: "<Exact Concept Name>"` and `date: YYYY-MM-DD` (today).
+**Save automatically:** when you taught me a concept, save it without asking, also when no skill was invoked. Then mention it in one line, for example "Saved to your vocabulary: Basis risk, Swap."
+
+* A learned concept is one I asked about or one you taught in an explanation. A term you only defined in passing is not.
+* Skip a concept that is already in the `concept-vocab/` tree. Compare names without regard to case, in Hungarian and English.
+* Save when the explanation is finished. Pull first, commit only the new files, and push to `main`.
+* Without an explicit teaching request, do not add the table, a quiz or other teaching sections. The one-line mention is enough.
+
+**How to save:** create one YAML file per concept at `concept-vocab/<Topic>/<Subtopic>/<Concept>.yaml`, containing `concept: "<Exact Concept Name>"` and `date: YYYY-MM-DD` (today).
 
 * Assign the closest **existing** Topic. Add a Subtopic folder only if a matching subtopic already exists; otherwise omit it.
 * Reuse Topic/Subtopic names **verbatim** — never invent near-duplicates.
 * Keep the exact concept name in `concept:`; sanitize only the filename if needed.
 
-**If you cannot reach the repo this session** (no local clone and no GitHub access): say so, and output paste-ready YAML file specs instead.
+**If you cannot reach the repo this session** (no local clone and no GitHub access): say in one line that the concept was not saved. When I asked for the save, output paste-ready YAML file specs too.
 
 # Input
 

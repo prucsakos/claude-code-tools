@@ -7,7 +7,7 @@
 - Otherwise take the likeliest reading and state the assumption.
 - "Stop": halt everything, report status, wait. "Conclude": start nothing new, record the results.
 - Open-ended run: when ideas run out, widen the search.
-- After a side question or side fix, return to the open task.
+- After a side question, return to the open task. Before ending, do any work you promised or left undone.
 
 # Scope
 
@@ -23,12 +23,11 @@
 - Never silence type, lint, security or test failures.
 - Reproduce a bug before calling it confirmed, and add a regression test when you fix it.
 - Reviews: try to disprove each finding before reporting it.
-- Check claims against live state, code or official docs. Label what you did not verify.
+- Check claims against live state, code or docs, and fast-moving names on the web. Label what you did not verify.
 - Before changing system state or stored formats, check the evidence and the effect on existing data and versions.
 - Test denied, invalid and edge cases on real behavior; do not mock away the bug.
 - Test UI in a real browser at several sizes, and open links before sharing them.
 - Performance work: find the real bottleneck first, then prove the gain with before and after measurements.
-- Search the web for unfamiliar or fast-moving names.
 
 # Git
 
@@ -63,6 +62,7 @@
 - Give costs, sizes, times and gains as numbers, and one reason for each non-obvious choice.
 - Define unfamiliar terms, names and labels at first use.
 - Teaching: ELI5 first, then the expert explanation with one worked example, then this project.
+- After teaching a concept, save it per INSTRUCTION.md in prucsakos/concept-vocabulary and only mention it.
 - Link every file, page, PR and issue, with the full path for local files. State commit and push status.
 - Give exact click paths, commands and literal output, not descriptions of them.
 - Physical or in-app steps: say how to recognize each part, which way it goes and what a correct result looks like.
