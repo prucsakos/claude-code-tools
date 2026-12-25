@@ -423,7 +423,7 @@ The number of repeat records of a note is how often you had to step in again for
 
 **Baking**
 
-A bake turns the recorded notes into a short set of rules for `CLAUDE.md`: group the notes that are not superseded by theme, rank the themes by notes plus repeats, and write one rule per theme that recurs across sessions. [`baked/CLAUDE.md`](baked/CLAUDE.md) is my bake of 2026-11-24. Its header names the last note it read, so the next bake starts after it.
+A bake turns the recorded notes into a short set of rules for `CLAUDE.md`: group the notes that are not superseded by theme, rank the themes by notes plus repeats, and write one rule per theme that recurs across sessions. [`baked/CLAUDE.md`](baked/CLAUDE.md) is my bake of 2026-12-25. It is a complete global `CLAUDE.md`: it merges the previous global instructions, the bake of 2026-11-24 and the notes recorded since then. The last note it read is `pref_5b421e165aae`, so the next bake starts after it.
 
 **Privacy:** before a note is written, a pattern check (`plugins/preference-tracker/scripts/redact.mjs`) removes tokens, keys, passwords, email addresses and URLs from its text.
 
@@ -478,7 +478,7 @@ commands/        # Slash commands (markdown files, one per command)
 statusline/      # Claude Code and Codex CLI status lines
 mcps/            # MCP server configurations and docs
 plugins/         # Claude Code plugins (one folder per plugin)
-baked/           # CLAUDE.md rules baked from my preference-tracker notes
+baked/           # Complete global CLAUDE.md, baked from my preference-tracker notes
 skills/          # Reusable skills, Codex unless noted (one self-contained folder per skill)
 chatgpt/         # ChatGPT prompts and complete skill forks (see each tool's docs)
 ```
