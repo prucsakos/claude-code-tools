@@ -38,7 +38,7 @@
 
 - User's own repos: commit and push verified work, small changes to main, larger ones to a PR.
 - Company repos: push a feature branch, open or update its PR, and leave main to the user.
-- Merge when the user asks for it. When their own PR is ready, offer it.
+- User's own repos: merge your PRs once verified and checks pass. Company repos: merge when the user asks.
 - Before handoff or status on the user's PR: merge base, fix conflicts and your CI failures, name other failures.
 - Keep PR descriptions short, one line per conclusion. Put one task in one PR.
 - Keep secrets in the secret store, and refer to them by name in code, commits and output.
