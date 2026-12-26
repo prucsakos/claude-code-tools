@@ -425,6 +425,22 @@ The number of repeat records of a note is how often you had to step in again for
 
 A bake turns the recorded notes into a short set of rules for `CLAUDE.md`: group the notes that are not superseded by theme, rank the themes by notes plus repeats, and write one rule per theme that recurs across sessions. [`baked/CLAUDE.md`](baked/CLAUDE.md) is my bake of 2026-12-25. It is a complete global `CLAUDE.md`: it merges the previous global instructions, the bake of 2026-11-24 and the notes recorded since then. The last note it read is `pref_3bde070fa31a`, and every note it used is archived, so the next bake starts with an empty list.
 
+**The same rules in other tools**
+
+[`baked/CLAUDE.md`](baked/CLAUDE.md) is the single source. After you edit it, run `node baked/build.mjs`. It rewrites the root `CLAUDE.md` and these files:
+
+| File | For |
+|---|---|
+| [`baked/ports/AGENTS.md`](baked/ports/AGENTS.md) | Codex (`~/.codex/AGENTS.md`) and Antigravity (`~/.gemini/GEMINI.md`) |
+| [`baked/ports/chat-app.md`](baked/ports/chat-app.md) | ChatGPT custom instructions on paid plans (at most 5,000 characters) and the Gemini app |
+| [`baked/ports/chat-app-short.md`](baked/ports/chat-app-short.md) | ChatGPT custom instructions on Free and Go (at most 1,500 characters) |
+
+`node --test baked/build.test.mjs` fails when a port is out of date. To install the files on Windows, with a backup of every replaced file, run in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/prucsakos/claude-code-tools/main/baked/install.ps1 | iex
+```
+
 **Privacy:** before a note is written, a pattern check (`plugins/preference-tracker/scripts/redact.mjs`) removes tokens, keys, passwords, email addresses and URLs from its text.
 
 **Errors:** if a background run fails, the error is shown after the next Claude turn.
@@ -478,7 +494,7 @@ commands/        # Slash commands (markdown files, one per command)
 statusline/      # Claude Code and Codex CLI status lines
 mcps/            # MCP server configurations and docs
 plugins/         # Claude Code plugins (one folder per plugin)
-baked/           # Complete global CLAUDE.md, baked from my preference-tracker notes
+baked/           # Complete global CLAUDE.md, baked from my preference-tracker notes, its ports and installer
 skills/          # Reusable skills, Codex unless noted (one self-contained folder per skill)
 chatgpt/         # ChatGPT prompts and complete skill forks (see each tool's docs)
 ```
