@@ -425,19 +425,13 @@ The number of repeat records of a note is how often you had to step in again for
 
 **Baking**
 
-A bake turns the recorded notes into a short set of rules for `CLAUDE.md`: group the notes that are not superseded by theme, rank the themes by notes plus repeats, and write one rule per theme that recurs across sessions. [`baked/CLAUDE.md`](baked/CLAUDE.md) is my bake of 2026-12-25. It is a complete global `CLAUDE.md`: it merges the previous global instructions, the bake of 2026-11-24 and the notes recorded since then. The last note it read is `pref_3bde070fa31a`, and every note it used is archived, so the next bake starts with an empty list.
+A bake turns the recorded notes into a short set of rules for `CLAUDE.md`: group the notes that are not superseded by theme, rank the themes by notes plus repeats, and write one rule per theme that recurs across sessions. [`baked/CLAUDE.md`](baked/CLAUDE.md) is my complete global `CLAUDE.md`. The version of 2026-12-26 was written from an empty page: I grouped all recorded notes and chose which groups become rules.
 
 **The same rules in other tools**
 
-[`baked/CLAUDE.md`](baked/CLAUDE.md) is the single source. After you edit it, run `node baked/build.mjs`. It rewrites the root `CLAUDE.md` and these files:
+[`baked/CLAUDE.md`](baked/CLAUDE.md) is the single source. Codex (`~/.codex/AGENTS.md`) and Antigravity (`~/.gemini/GEMINI.md`) use the same text. After you edit it, run `node baked/build.mjs`. It rewrites the root `CLAUDE.md` and [`baked/chat-app.md`](baked/chat-app.md), the text for the ChatGPT and Gemini apps (at most 1,500 characters).
 
-| File | For |
-|---|---|
-| [`baked/ports/AGENTS.md`](baked/ports/AGENTS.md) | Codex (`~/.codex/AGENTS.md`) and Antigravity (`~/.gemini/GEMINI.md`) |
-| [`baked/ports/chat-app.md`](baked/ports/chat-app.md) | ChatGPT custom instructions on paid plans (at most 5,000 characters) and the Gemini app |
-| [`baked/ports/chat-app-short.md`](baked/ports/chat-app-short.md) | ChatGPT custom instructions on Free and Go (at most 1,500 characters) |
-
-`node --test baked/build.test.mjs` fails when a port is out of date. To install the files on Windows, with a backup of every replaced file, run in PowerShell:
+`node --test baked/build.test.mjs` fails when a copy is out of date. To install the rules and the `time-signal` plugin on Windows, with a backup of every replaced file, run in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/prucsakos/claude-code-tools/main/baked/install.ps1 | iex
@@ -496,7 +490,7 @@ commands/        # Slash commands (markdown files, one per command)
 statusline/      # Claude Code and Codex CLI status lines
 mcps/            # MCP server configurations and docs
 plugins/         # Claude Code plugins (one folder per plugin)
-baked/           # Complete global CLAUDE.md, baked from my preference-tracker notes, its ports and installer
+baked/           # Complete global CLAUDE.md, written from my preference-tracker notes, its copies and installer
 skills/          # Reusable skills, Codex unless noted (one self-contained folder per skill)
 chatgpt/         # ChatGPT prompts and complete skill forks (see each tool's docs)
 ```

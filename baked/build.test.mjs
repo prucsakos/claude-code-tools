@@ -13,16 +13,16 @@ test("the committed files match the source", () => {
   }
 });
 
-test("AGENTS.md keeps every rule and drops the Claude-only variable", () => {
-  const agents = buildAll(source)["ports/AGENTS.md"];
-  assert.equal(countRules(agents), countRules(source));
-  assert.doesNotMatch(agents, /CLAUDE/);
+test("the chat app text leaves out the four rules that need tools, and their empty heading", () => {
+  const chatApp = buildAll(source)["chat-app.md"];
+  assert.equal(countRules(chatApp), countRules(source) - 4);
+  assert.doesNotMatch(chatApp, /subagent|# Time/);
 });
 
 test("a renamed rule stops the build", () => {
-  assert.throws(() => buildAll(source.replace("- Red team:", "- Reviewer:")), /Red team/);
+  assert.throws(() => buildAll(source.replace("- Use subagents", "- Start subagents")), /Use subagents/);
 });
 
 test("a source that outgrows the ChatGPT limit stops the build", () => {
-  assert.throws(() => buildAll(`${source}\n- ${"x".repeat(5000)}\n`), /limit is 5000/);
+  assert.throws(() => buildAll(`${source}\n- ${"x".repeat(1500)}\n`), /limit is 1500/);
 });
