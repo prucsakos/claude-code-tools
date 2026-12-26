@@ -6,13 +6,14 @@ A collection of reusable [Claude Code](https://claude.com/claude-code) tools: sl
 
 ## Quickstart
 
-Install plugins (`agentic-engineering`, `preference-tracker`, `prompt-time`) from this repository's marketplace (`prucsakos-tools`):
+Install plugins (`agentic-engineering`, `preference-tracker`, `prompt-time`, `time-signal`) from this repository's marketplace (`prucsakos-tools`):
 
 ```bash
 claude plugin marketplace add prucsakos/claude-code-tools
 claude plugin install agentic-engineering@prucsakos-tools
 claude plugin install preference-tracker@prucsakos-tools
 claude plugin install prompt-time@prucsakos-tools
+claude plugin install time-signal@prucsakos-tools
 ```
 
 Install a command (here `/team`) for every project:
@@ -43,6 +44,7 @@ cp -R skills/explain ~/.codex/skills/
 | [`agentic-engineering`](plugins/agentic-engineering/) | Cross-tool plugin (Antigravity CLI, Claude Code, Codex): passive rules + Staged Delivery (`sd-00..sd-06`) + `iterative-optimization` |
 | [`teaching-video`](skills/teaching-video/) | Skill: make a narrated teaching or tutorial video |
 | [`prompt-time`](plugins/prompt-time/) | Add local day of the month and time to each prompt for Claude Code, Codex and compatible Antigravity clients |
+| [`time-signal`](plugins/time-signal/) | Plugin: tell Claude how long it has been working, every 5 minutes |
 | [`preference-tracker`](plugins/preference-tracker/) | Plugin: record taste notes to a private repo |
 | [`full-code-audit`](chatgpt/full-code-audit.md) | ChatGPT prompt: version of `/full-code-audit` |
 | [`my-iterative-optimization` (ChatGPT fork)](chatgpt/my-iterative-optimization/) | ChatGPT skill: independently maintained fork of the Claude Code original |

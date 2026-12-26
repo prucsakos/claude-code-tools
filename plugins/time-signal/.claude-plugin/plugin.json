@@ -1,0 +1,9 @@
+{
+  "name": "time-signal",
+  "version": "0.1.0",
+  "description": "Tells Claude how long it has been working, at most once every 5 minutes",
+  "author": {
+    "name": "Ákos Prucs"
+  },
+  "repository": "https://github.com/prucsakos/claude-code-tools"
+}

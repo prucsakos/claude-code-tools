@@ -1,0 +1,29 @@
+{
+  "description": "Start a clock on each prompt and report the elapsed time to Claude between tool calls",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/time-signal.mjs"],
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/time-signal.mjs"],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
