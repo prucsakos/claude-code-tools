@@ -19,6 +19,11 @@
       "name": "prompt-time",
       "source": "./plugins/prompt-time",
       "description": "Add the local day of the month and time to each submitted prompt for the model."
+    },
+    {
+      "name": "time-signal",
+      "source": "./plugins/time-signal",
+      "description": "Tells Claude how long it has been working, at most once every 5 minutes"
     }
   ]
 }
