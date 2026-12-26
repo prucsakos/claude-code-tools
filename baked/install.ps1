@@ -21,6 +21,8 @@
     @{ Name = 'codex-explain-SKILL.md'; Source = 'skills/explain/SKILL.md'; Target = "$codex/skills/explain/SKILL.md"; Requires = "$codex/skills/explain" }
     @{ Name = 'codex-explain-simple-SKILL.md'; Source = 'skills/explain-simple/SKILL.md'; Target = "$codex/skills/explain-simple/SKILL.md"; Requires = "$codex/skills/explain-simple" }
     @{ Name = 'antigravity-GEMINI.md'; Source = 'baked/ports/AGENTS.md'; Target = "$gemini/GEMINI.md"; Requires = $gemini }
+    @{ Name = 'antigravity-explain-SKILL.md'; Source = 'skills/explain/SKILL.md'; Target = "$gemini/config/skills/explain/SKILL.md"; Requires = "$gemini/config/skills/explain" }
+    @{ Name = 'antigravity-explain-simple-SKILL.md'; Source = 'skills/explain-simple/SKILL.md'; Target = "$gemini/config/skills/explain-simple/SKILL.md"; Requires = "$gemini/config/skills/explain-simple" }
   ) | Where-Object { Test-Path $_.Requires }
 
   # Download everything before the first replacement, so a network error changes nothing.
